@@ -10,20 +10,56 @@ const tintColorDark = '#fff';
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    text: '#0D1B2A', // Body text
+    textSecondary: '#6B7A8D', // Muted text
+    background: '#F5F0E8', // Page bg
+    surface: '#FFFFFF', // Card surface
+    elevated: '#E5E0D5', // Card elevated
+    tint: '#1a6b4a', // Primary accent (Green)
+    accentTint: '#c2e0d0', // Accent tint
+    drawerBackground: '#1a6b4a', // Match headerBackground
+    drawerItemActive: '#2d9e73', // Header icon background for active item
+    balanceBackground: '#0d2b1e', // Darker green for balance block
+    icon: '#0D1B2A',
+    tabIconDefault: '#6B7A8D',
+    tabIconSelected: '#1a6b4a',
+    headerBackground: '#1a6b4a',
+    headerIconBackground: '#2d9e73',
+    headerIcon: '#7dd8b5',
+    headerText: '#FFFFFF',
+    income: '#27AE60', // Primary Green
+    expense: '#E74C3C', // Primary Red
+    incomeSecondary: '#82E0AA', // Light Green
+    expenseSecondary: '#F1948A', // Light Red
+    incomeDark: '#145A32', // Dark Green
+    expenseDark: '#C0392B', // Dark Red
+    border: 'rgba(13,27,42,0.10)',
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    text: '#FFFFFF', // Body text
+    textSecondary: '#8A9BB0', // Muted text
+    background: '#0A1628', // Page bg
+    surface: '#0D1B2A', // Card surface
+    elevated: '#152C46', // Card elevated
+    tint: '#2ECC8A', // Primary accent (Green)
+    accentTint: '#4e81ba', // Accent tint
+    drawerBackground: '#0d2b1e', // Dark green drawer background
+    drawerItemActive: '#1a6b4a', // Header icon background for active item
+    balanceBackground: '#05140e', // Even darker green for balance block
+    icon: '#FFFFFF',
+    tabIconDefault: '#8A9BB0',
+    tabIconSelected: '#2ECC8A',
+    headerBackground: '#0d2b1e',
+    headerIconBackground: '#1a6b4a',
+    headerIcon: '#2ECC8A',
+    headerText: '#FFFFFF',
+    income: '#2ECC8A', // Success (Already accessible for dark mode)
+    expense: '#E05252', // Danger (Already accessible for dark mode)
+    incomeSecondary: '#82E0AA', // Light Green
+    expenseSecondary: '#F1948A', // Light Red
+    incomeDark: '#145A32', // Dark Green
+    expenseDark: '#C0392B', // Dark Red
+    border: 'rgba(255,255,255,0.10)',
   },
 };
 
