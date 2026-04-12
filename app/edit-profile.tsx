@@ -20,8 +20,9 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { DatePicker } from '@/components/ui/date-picker';
 import { CountryPicker } from 'react-native-country-codes-picker';
-import { userService, UserResponse } from '@/services/user.service';
+import { userService } from '@/services/user.service';
 import { useError } from '@/context/ErrorContext';
+import {ThemedText} from "@/components/themed-text";
 
 const genderData = [
   { label: 'Male', value: 'Male' },
@@ -221,18 +222,17 @@ export default function EditProfileScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
       <CountryPicker
-        show={showCountryPicker}
-        pickerButtonOnPress={(item) => {
-          setCountry(item.name.en);
-          setShowCountryPicker(false);
-        }}
-        onBackdropPress={() => setShowCountryPicker(false)}
-        style={{
-          modal: {
-            height: 500,
-          },
-        }}
-      />
+          show={showCountryPicker}
+          pickerButtonOnPress={(item) => {
+            setCountry(item.name.en);
+            setShowCountryPicker(false);
+          }}
+          onBackdropPress={() => setShowCountryPicker(false)}
+          style={{
+            modal: {
+              height: 500,
+            },
+          }} lang={""}      />
     </SafeAreaView>
   );
 }

@@ -3,6 +3,7 @@ import { setAuthToken, initializeAuthToken, setOnLogout } from '@/services/api';
 import { OnboardingStatus } from '@/constants';
 import { authService } from '@/services/auth.service';
 import { userService } from '@/services/user.service';
+import { handleTokenUpdate, deleteStoredToken, listenToTokenRefresh } from '@/services/notification.service';
 
 type AuthContextType = {
   isAuthenticated: boolean;
@@ -43,6 +44,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.log('initAuth setting onboardingStatus:', status);
           setOnboardingStatus(status);
           setIsAuthenticated(true);
+          // Update FCM token if changed
+          handleTokenUpdate(true).catch(err => console.error('Error updating token on init:', err));
         }
       } catch (error) {
         console.error('Failed to initialize auth', error);
@@ -55,6 +58,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initAuth();
   }, []);
 
+  useEffect(() => {
+    let unsubscribe: () => void = () => {};
+    if (isAuthenticated) {
+      unsubscribe = listenToTokenRefresh(true);
+    }
+    return () => unsubscribe();
+  }, [isAuthenticated]);
+
   const login = async (userData: any, token: string) => {
     console.log('Login called with:', { userData, token });
     setIsAuthenticated(true);
@@ -63,9 +74,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     console.log('Setting onboarding status to:', status);
     setOnboardingStatus(status);
     await setAuthToken(token);
+    // Register device FCM token on login
+    handleTokenUpdate(true).catch(err => console.error('Error updating token on login:', err));
   };
 
   const logout = async () => {
+    // Delete FCM token from backend before logging out
+    await deleteStoredToken();
     setIsAuthenticated(false);
     setUser(null);
     setOnboardingStatus(null);

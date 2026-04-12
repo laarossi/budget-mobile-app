@@ -201,7 +201,8 @@ const styles = StyleSheet.create({
     flex: 1, // Added flex: 1 to ensure it can truncate within the parent container
   },
   selectedTextStyleHidden: {
-    fontSize: 0, // Hide the default text from Dropdown as we use renderLeftIcon to show custom content
+    fontSize: 1, // Use a positive value to avoid errors, and hide with opacity
+    opacity: 0,
     width: 0,
     height: 0,
     flex: 0, // Ensure it doesn't take space from flex: 1 in Select.tsx

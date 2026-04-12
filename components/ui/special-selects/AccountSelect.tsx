@@ -247,7 +247,8 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   selectedTextStyleHidden: {
-    fontSize: 0,
+    fontSize: 1,
+    opacity: 0,
     width: 0,
     height: 0,
     flex: 0,

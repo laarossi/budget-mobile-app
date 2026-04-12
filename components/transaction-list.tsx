@@ -73,6 +73,24 @@ export function TransactionList() {
     return income ? (income.name || income.source) : undefined;
   };
 
+  const getBudgetName = (id?: string) => {
+    if (!id) return undefined;
+    const budget = budgets.find(b => b.id === id);
+    return budget ? budget.name : undefined;
+  };
+
+  const getDebtName = (id?: string) => {
+    if (!id) return undefined;
+    const debt = debts.find(d => d.id === id);
+    return debt ? debt.lender : undefined;
+  };
+
+  const getSavingGoalName = (id?: string) => {
+    if (!id) return undefined;
+    const goal = savingGoals.find(g => g.id === id);
+    return goal ? goal.name : undefined;
+  };
+
   return (
     <Card style={styles.container}>
       <View style={styles.header}>
@@ -95,6 +113,9 @@ export function TransactionList() {
               transaction={item} 
               onPress={() => handleTransactionPress(item)}
               incomeName={getIncomeName(item.incomeId)}
+              budgetName={getBudgetName(item.budgetId)}
+              debtName={getDebtName(item.debtId)}
+              savingGoalName={getSavingGoalName(item.savingGoalId)}
             />
           ))
         ) : (

@@ -13,17 +13,37 @@ interface TransactionItemProps {
   showAccount?: boolean;
   accountName?: string;
   incomeName?: string;
+  budgetName?: string;
+  debtName?: string;
+  savingGoalName?: string;
+  isOdd?: boolean;
 }
 
-export function TransactionItem({ transaction, onPress, showAccount, accountName, incomeName }: TransactionItemProps) {
+export function TransactionItem({ 
+  transaction, 
+  onPress, 
+  showAccount, 
+  accountName, 
+  incomeName,
+  budgetName,
+  debtName,
+  savingGoalName,
+  isOdd 
+}: TransactionItemProps) {
   const tintColor = useThemeColor({}, 'tint');
   const incomeColor = useThemeColor({}, 'income');
   const expenseColor = useThemeColor({}, 'expense');
   const secondaryTextColor = useThemeColor({}, 'textSecondary');
   const manualTextColor = useThemeColor({}, 'textSecondary'); // or a specific lighter color if needed
+  
+  const borderColor = useThemeColor({}, 'border');
+  
+  const backgroundColor = isOdd 
+    ? useThemeColor({}, 'background') 
+    : useThemeColor({}, 'surface');
 
   const getIcon = (merchant: string) => {
-    const m = merchant.toLowerCase();
+    const m = (merchant || '').toLowerCase();
     if (m.includes('starlink') || m.includes('internet') || m.includes('utility')) return <Zap size={20} color={tintColor} />;
     if (m.includes('salary') || m.includes('income')) return <TrendingUp size={20} color={tintColor} />;
     if (m.includes('netflix') || m.includes('rent') || m.includes('home')) return <Home size={20} color={tintColor} />;
@@ -33,41 +53,63 @@ export function TransactionItem({ transaction, onPress, showAccount, accountName
     return <Landmark size={20} color={tintColor} />;
   };
 
-  const formatDate = (dateString: string) => {
+  const getDateParts = (dateString: string) => {
     const date = new Date(dateString);
-    const today = new Date();
-    const yesterday = new Date();
-    yesterday.setDate(today.getDate() - 1);
-
-    if (date.toDateString() === today.toDateString()) return 'Today';
-    if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
     
-    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return {
+      day: date.getDate().toString(),
+      month: date.toLocaleDateString(undefined, { month: 'short' }).toUpperCase()
+    };
   };
+
+  const { day, month } = getDateParts(transaction.date);
 
   return (
     <TouchableOpacity 
-      style={styles.transactionItem} 
+      style={[styles.transactionItem, { backgroundColor, borderBottomColor: borderColor }]} 
       onPress={onPress}
       disabled={!onPress}
       activeOpacity={0.7}
     >
+      <View style={styles.dateBlock}>
+        <ThemedText style={styles.dateDay}>{day}</ThemedText>
+        {month ? <ThemedText style={styles.dateMonth}>{month}</ThemedText> : null}
+      </View>
       <View style={styles.leftSection}>
         <View style={styles.iconContainer}>
           {getIcon(transaction.merchant)}
         </View>
         <View style={styles.info}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <ThemedText numberOfLines={1} ellipsizeMode="tail" style={styles.name}>{transaction.merchant}</ThemedText>
+            <ThemedText numberOfLines={1} ellipsizeMode="tail" style={styles.name}>{transaction.merchant || 'Transaction'}</ThemedText>
             {transaction.isRecurring && (
               <Repeat size={12} color={secondaryTextColor} />
             )}
           </View>
-          <ThemedText type="secondary" numberOfLines={1} ellipsizeMode="tail" style={styles.category}>
-            {transaction.description || 'Transaction'} • {formatDate(transaction.date)}
-            {showAccount ? (accountName ? ` • ${accountName}` : <ThemedText style={{ color: manualTextColor }}> • NO ACCOUNT</ThemedText>) : ''}
-            {incomeName ? ` • ${incomeName}` : ''}
-          </ThemedText>
+          <View>
+            <ThemedText type="secondary" style={styles.category}>
+              {transaction.direction === TransactionDirection.INFLOW ? 'Income' : 'Expense'}
+            </ThemedText>
+            {showAccount && (
+              accountName ? (
+                <ThemedText type="secondary" style={styles.category}>{accountName}</ThemedText>
+              ) : (
+                <ThemedText style={[styles.category, { color: manualTextColor }]}>NO ACCOUNT</ThemedText>
+              )
+            )}
+            {incomeName && (
+              <ThemedText type="secondary" style={styles.category}>{incomeName}</ThemedText>
+            )}
+            {budgetName && (
+              <ThemedText type="secondary" style={styles.category}>Budget: {budgetName}</ThemedText>
+            )}
+            {debtName && (
+              <ThemedText type="secondary" style={styles.category}>Debt: {debtName}</ThemedText>
+            )}
+            {savingGoalName && (
+              <ThemedText type="secondary" style={styles.category}>Saving: {savingGoalName}</ThemedText>
+            )}
+          </View>
         </View>
       </View>
       <ThemedText 
@@ -87,10 +129,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'transparent',
-    paddingVertical: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   leftSection: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -107,18 +152,40 @@ const styles = StyleSheet.create({
   info: {
     flex: 1,
     backgroundColor: 'transparent',
+    justifyContent: 'center',
   },
   name: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     fontFamily: Fonts.rounded,
   },
   category: {
     fontSize: 12,
   },
+  dateBlock: {
+    width: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
+  },
+  dateDay: {
+    marginTop: 5,
+    fontSize: 20,
+    fontWeight: '700',
+    fontFamily: Fonts.rounded,
+    lineHeight: 22,
+  },
+  dateMonth: {
+    fontSize: 13,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    opacity: 0.6,
+  },
   amount: {
     fontSize: 15,
     fontWeight: '700',
     fontFamily: Fonts.rounded,
+    marginLeft: 12,
+    textAlign: 'right',
   },
 });

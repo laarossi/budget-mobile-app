@@ -133,7 +133,7 @@ export default function ProfileScreen() {
   return (
     <ThemedView style={styles.container}>
       <GradientBackground />
-      <SafeAreaView style={{ flex: 1 }} edges={['bottom', 'left', 'right']}>
+      <View style={{ flex: 1 }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
           <View style={[styles.profileHeader, { backgroundColor: surfaceColor, borderColor }]}>
             <View style={[styles.avatar, { backgroundColor: tintColor + '20' }]}>
@@ -233,7 +233,7 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           </View>
         </ScrollView>
-      </SafeAreaView>
+      </View>
     </ThemedView>
   );
 }

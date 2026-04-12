@@ -22,6 +22,9 @@ import { OnboardingStatus } from '@/constants';
 import { ActivityIndicator } from 'react-native';
 import { useEffect } from 'react';
 import AppHeader from "@/components/app-header";
+import { FloatingAiAgent } from '@/components/floating-ai-agent';
+
+import { registerForPushNotificationsAsync } from '@/services/notification.service';
 
 export const unstable_settings = {
   anchor: '/login',
@@ -89,6 +92,12 @@ function LayoutContent() {
   const { showError, clearErrors } = useError();
   const router = useRouter();
   const segments = useSegments();
+
+  useEffect(() => {
+    registerForPushNotificationsAsync().catch(err => 
+      console.error('Error in registerForPushNotificationsAsync:', err)
+    );
+  }, []);
 
   useEffect(() => {
     // Clear errors on navigation, but ONLY if we are moving between major segments
@@ -167,6 +176,7 @@ function LayoutContent() {
     const inAuthGroup = (segments[0] as any) === 'login' || (segments[0] as any) === 'signup' || (segments[0] as any) === 'forgot-password' || (segments[0] as any) === '(auth)' || ((segments as any).length === 0 || (segments[0] as any) === 'index');
     const inOnboardingGroup = (segments[0] as string) === 'onboarding';
     const showTabBar = isAuthenticated && !inAuthGroup && !inOnboardingGroup && onboardingStatus === OnboardingStatus.COMPLETED;
+    const showFloatingAi = segments[0] !== '(tabs)';
 
   return (
     <NavigationThemeProvider value={DefaultTheme}>
@@ -175,7 +185,7 @@ function LayoutContent() {
           drawerContent={(props) => <CustomDrawerContent {...props} />}
           screenOptions={{
             header: ({ navigation, options, route }: { navigation: NavigationProp<any>, options: any, route: any }) => {
-              const showBackButton = route.name === 'budget-transactions/[id]' || route.name === 'saving-goal-transactions/[id]' || route.name === 'debt-transactions/[id]';
+              const showBackButton = route.name === 'budget-transactions/[id]' || route.name === 'saving-goal-transactions/[id]' || route.name === 'debt-transactions/[id]' || route.name === '(tabs)/ai-advisor';
               return (
                 <AppHeader
                   userName={user?.firstName || "User"}
@@ -190,6 +200,7 @@ function LayoutContent() {
                       let fallback = '/budget';
                       if (route.name === 'saving-goal-transactions/[id]') fallback = '/goals';
                       if (route.name === 'debt-transactions/[id]') fallback = '/debts';
+                      if (route.name === '(tabs)/ai-advisor') fallback = '/(tabs)';
                       router.replace(fallback as any);
                     }
                   }}
@@ -221,18 +232,8 @@ function LayoutContent() {
             name="(tabs)"
             options={{
               drawerLabel: 'Home',
-              title: 'Home', // @ts-ignore
-              headerSubtitle: 'Welcome back',
+              headerShown: false,
               drawerIcon: ({ color, size }) => <Home size={size} color={color} />,
-            }}
-          />
-          <Drawer.Screen
-            name="(tabs)/history"
-            options={{
-              drawerLabel: 'Transactions',
-              title: 'Transactions', // @ts-ignore
-              headerSubtitle: 'History',
-              drawerIcon: ({ color, size }) => <History size={size} color={color} />,
             }}
           />
           <Drawer.Screen
@@ -396,6 +397,7 @@ function LayoutContent() {
             }}
           />
         </Drawer>
+        {showFloatingAi && <FloatingAiAgent />}
       </View>
       <ErrorModal />
     </NavigationThemeProvider>

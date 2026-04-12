@@ -124,7 +124,8 @@ export function MonthSelector({ month: propMonth, year: propYear, onChange }: Mo
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 12,
+    paddingBottom: 12,
+    paddingTop: 10,
     overflow: 'hidden',
   },
   decorativeCircle: {

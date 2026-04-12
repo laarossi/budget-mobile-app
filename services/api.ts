@@ -1,8 +1,26 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 import { globalShowError } from './error-handler';
 import { ApiResponse, ErrorResponse, ApiError } from './api-types';
 
-const BASE_URL = 'http://localhost:8787/api';
+const getBaseUrl = () => {
+  // If we're on Android emulator, use 10.0.2.2 to access the host's localhost
+  // If we're on Expo, Constants.expoConfig.hostUri gives us the local IP of the development machine
+  const debuggerHost = Constants.expoConfig?.hostUri;
+  const localhost = debuggerHost?.split(':')[0];
+
+  if (Platform.OS === 'android') {
+    // If we can determine the host IP from Expo, use it.
+    // Fallback to 10.0.2.2 which is the standard Android emulator shortcut for host's localhost.
+    return `http://${localhost || '10.0.2.2'}:8787/api`;
+  }
+  
+  // For iOS/Web, localhost works fine if the server is on the same machine
+  return `http://${localhost || 'localhost'}:8787/api`;
+};
+
+const BASE_URL = getBaseUrl();
 const TOKEN_KEY = 'auth_token';
 
 let accessToken: string | null = null;

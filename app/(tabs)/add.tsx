@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, Pressable, ScrollView, SafeAreaView } from 'react-native';
+import { StyleSheet, View, Pressable, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {Camera, Edit3, ChevronRight, Landmark, Target, PieChart, Coins, Repeat} from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
@@ -74,21 +75,11 @@ export function AddTransactionScreen() {
 
   return (
     <ThemedView style={styles.container}>
+      <GradientBackground />
       <ScrollView 
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <GradientBackground />
-        <SafeAreaView />
-        <ThemedView style={styles.header}>
-          <ThemedText type="secondary" style={{ fontFamily: Fonts.rounded }}>
-            Track your spending
-          </ThemedText>
-          <ThemedText type="title" style={{ fontFamily: Fonts.rounded }}>
-            Add Transaction
-          </ThemedText>
-        </ThemedView>
-
         <View style={styles.optionsContainer}>
           {options.map((option) => (
             <Pressable

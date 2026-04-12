@@ -20,6 +20,7 @@ import { Budget } from '@/services/budget.service';
 import { DebtResponse } from '@/services/debt.service';
 import { SavingGoalResponse } from '@/services/saving-goal.service';
 import { Income } from '@/services/income.service';
+import { DescriptionModal } from './description-modal';
 
 import { ErrorModal } from './error-modal';
 
@@ -52,6 +53,7 @@ export function TransactionDetailModal({
 }: TransactionDetailModalProps) {
   const { wrapApiCall } = useApiWrapper();
   const [submitting, setSubmitting] = React.useState(false);
+  const [descriptionModalVisible, setDescriptionModalVisible] = React.useState(false);
   const cardBg = useThemeColor({}, 'surface');
   const textColor = useThemeColor({}, 'text');
   const tintColor = useThemeColor({}, 'tint');
@@ -92,6 +94,35 @@ export function TransactionDetailModal({
   };
 
   const isOutflow = transaction.direction === TransactionDirection.OUTFLOW;
+
+  const handleSaveDescription = async (newDescription: string) => {
+    if (newDescription === transaction.description) return;
+    
+    setSubmitting(true);
+    const result = await wrapApiCall(
+      transactionService.updateTransaction(transaction.id, {
+        bankAccountId: transaction.bankAccountId,
+        direction: transaction.direction,
+        amount: transaction.amount,
+        date: transaction.date,
+        merchant: transaction.merchant,
+        description: newDescription,
+        status: transaction.status,
+        budgetId: transaction.budgetId,
+        debtId: transaction.debtId,
+        savingGoalId: transaction.savingGoalId,
+        incomeId: transaction.incomeId,
+      }),
+      'Update Description Error',
+      'TransactionDetailModal'
+    );
+    setSubmitting(false);
+    
+    if (result) {
+      onSuccess();
+    }
+  };
+
   const date = new Date(transaction.date);
   const formattedDate = date.toLocaleDateString(undefined, { 
     year: 'numeric', 
@@ -210,13 +241,13 @@ export function TransactionDetailModal({
           color={isOutflow ? expenseColor : incomeColor}
         />
 
-        {transaction.description ? (
+        <TouchableOpacity activeOpacity={0.7} onPress={() => setDescriptionModalVisible(true)}>
           <DetailItem 
             icon={FileText} 
             label="Description" 
-            value={transaction.description} 
+            value={transaction.description || 'Add a note...'} 
           />
-        ) : null}
+        </TouchableOpacity>
 
         {transaction.isRecurring ? (
           <DetailItem 
@@ -246,6 +277,12 @@ export function TransactionDetailModal({
           </ThemedText>
         </TouchableOpacity>
       </View>
+      <DescriptionModal
+        visible={descriptionModalVisible}
+        onClose={() => setDescriptionModalVisible(false)}
+        value={transaction.description || ''}
+        onSave={handleSaveDescription}
+      />
     </BaseModal>
   );
 }

@@ -74,3 +74,16 @@ export class ApiError extends Error {
     return this.code === 'income_not_found';
   }
 }
+
+export interface AiMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}
+
+export interface AiConversation {
+  id: string;
+  createdAt: string;
+  messages: AiMessage[];
+}

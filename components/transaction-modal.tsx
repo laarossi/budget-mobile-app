@@ -41,6 +41,7 @@ import { BudgetModal } from './budget-modal';
 import { DebtModal } from './debt-modal';
 import { SavingGoalModal } from './saving-goal-modal';
 import { IncomeModal } from './income-modal';
+import { DescriptionModal } from './description-modal';
 
 import { BaseModal } from './ui/base-modal';
 
@@ -110,6 +111,7 @@ export function TransactionModal({
   const [debtModalVisible, setDebtModalVisible] = useState(false);
   const [goalModalVisible, setGoalModalVisible] = useState(false);
   const [incomeModalVisible, setIncomeModalVisible] = useState(false);
+  const [descriptionModalVisible, setDescriptionModalVisible] = useState(false);
 
   const resetForm = () => {
     setBankAccountId('');
@@ -407,13 +409,21 @@ export function TransactionModal({
                   icon={<CalendarIcon size={20} color={tintColor} />}
                 />
 
-                <Input
-                  label="Description (Optional)"
-                  value={description}
-                  onChangeText={setDescription}
-                  placeholder="Small note about this"
-                  icon={<FileText size={20} color={tintColor} />}
-                />
+                <TouchableOpacity 
+                  activeOpacity={0.7}
+                  onPress={() => setDescriptionModalVisible(true)}
+                >
+                  <View pointerEvents="none">
+                    <Input
+                      label="Description (Optional)"
+                      value={description}
+                      onChangeText={setDescription}
+                      placeholder="Small note about this"
+                      icon={<FileText size={20} color={tintColor} />}
+                      editable={false}
+                    />
+                  </View>
+                </TouchableOpacity>
               </Animated.View>
             )}
 
@@ -609,6 +619,12 @@ export function TransactionModal({
           visible={incomeModalVisible}
           onClose={() => setIncomeModalVisible(false)}
           onSuccess={() => {}}
+        />
+        <DescriptionModal
+          visible={descriptionModalVisible}
+          onClose={() => setDescriptionModalVisible(false)}
+          value={description}
+          onSave={setDescription}
         />
       </View>
     </BaseModal>

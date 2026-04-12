@@ -5,7 +5,7 @@ import { GradientBackground } from '@/components/gradient-background';
 import { Bell, User, ArrowUpRight, ArrowDownRight, Sparkles, Plus, Wallet, CreditCard, ShoppingBag, Banknote, Landmark, Pizza, Zap } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import CircularProgress from 'react-native-circular-progress-indicator';
+import { ProgressCircle } from '@/components/ui/progress-circle';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -114,7 +114,7 @@ export default function IndexScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <ThemedView style={[styles.container, { backgroundColor: colors.background }]}>
       <GradientBackground />
       <MonthSelector />
       <ScrollView 
@@ -145,28 +145,20 @@ export default function IndexScreen() {
         {/* Section 1: Budget Progress */}
         <View style={styles.mainBudgetContainer}>
           <View style={styles.gaugeContainer}>
-            <CircularProgress
-                value={Math.min(100, ((totalLimit - totalSpent) / (totalLimit || 1)) * 100)}
-                radius={90}
-              duration={1000}
-              progressValueColor={colors.text}
-              activeStrokeColor={totalSpent > totalLimit ? colors.expense : colors.tint}
-              inActiveStrokeColor={colors.border + '40'}
-              activeStrokeWidth={14}
-              inActiveStrokeWidth={14}
-              valueSuffix={'%'}
-              progressValueFontSize={28}
-              progressValueStyle={{ fontWeight: '800', fontFamily: Fonts.rounded }}
-              title={'Remaining Budget'}
-              titleColor={colors.textSecondary}
-              titleStyle={{ fontWeight: '600', fontSize: 12, marginTop: 5 }}
-              circleBackgroundColor='transparent'
-              rotation={270}
-              dashedStrokeConfig={{
-                count: 0,
-                width: 0,
-              }}
-            />
+            <ProgressCircle
+                progress={Math.min(1, (totalLimit - totalSpent) / (totalLimit || 1))}
+                size={180}
+                thickness={14}
+                color={totalSpent > totalLimit ? colors.expense : colors.tint}
+                unfilledColor={colors.border + '40'}
+                showsText={true}
+                formatText={(progress) => `${Math.round(progress * 100)}%`}
+                textStyle={{ fontWeight: '800', fontFamily: Fonts.rounded, fontSize: 28, color: colors.text }}
+            >
+              <View style={{ position: 'absolute', top: 110, width: '100%', alignItems: 'center' }}>
+                <ThemedText style={{ fontWeight: '600', fontSize: 12, color: colors.textSecondary }}>Remaining Budget</ThemedText>
+              </View>
+            </ProgressCircle>
           </View>
 
           <View style={styles.dataCardsRow}>
@@ -319,34 +311,13 @@ export default function IndexScreen() {
                 <Card style={styles.goalCard}>
                   <View style={styles.cardDecorativeCircle} />
                   <View style={styles.goalProgressContainer}>
-                    <CircularProgress
-                      value={basePercent}
-                      radius={40}
-                      duration={1000}
-                      progressValueColor={colors.text}
-                      activeStrokeColor={colors.tint}
-                      inActiveStrokeColor={colors.border}
-                      activeStrokeWidth={8}
-                      inActiveStrokeWidth={8}
-                      showProgressValue={false}
-                      circleBackgroundColor="transparent"
+                    <ProgressCircle
+                      progress={percent / 100}
+                      size={80}
+                      thickness={8}
+                      color={colors.tint}
+                      unfilledColor={colors.border}
                     />
-                    {totalSavedInPeriod > 0 && (
-                      <View style={styles.goalPeriodProgress}>
-                        <CircularProgress
-                          value={periodPercent}
-                          radius={40}
-                          duration={1000}
-                          showProgressValue={false}
-                          activeStrokeColor="#34C759"
-                          inActiveStrokeColor="transparent"
-                          activeStrokeWidth={8}
-                          inActiveStrokeWidth={0}
-                          circleBackgroundColor="transparent"
-                          rotation={basePercent * 3.6}
-                        />
-                      </View>
-                    )}
                     <View style={styles.circularProgressLabelContainer}>
                       <ThemedText style={styles.circularProgressValue}>{Math.round(percent)}%</ThemedText>
                       <ThemedText style={styles.circularProgressTitle}>saved</ThemedText>
@@ -430,14 +401,13 @@ export default function IndexScreen() {
 
         <View style={{ height: 100 }} />
       </ScrollView>
-    </View>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 0,
     backgroundColor: '#1a6b4a',
   },
   scrollContent: {

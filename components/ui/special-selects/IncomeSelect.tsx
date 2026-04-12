@@ -101,10 +101,11 @@ export function IncomeSelect({
       value={value || ''}
       onChange={(item) => onChange(item.value)}
       renderItem={renderIncomeItem}
-      renderSelected={renderSelected}
+      renderLeftIcon={() => renderSelected()}
       placeholder={placeholder}
       error={error}
       style={style}
+      selectedTextStyle={[styles.selectedTextStyleHidden, selectedTextStyle]}
       disabled={disabled || loading}
       onCreateNew={onCreateNew}
       createNewLabel="+ Create New Income"
@@ -141,8 +142,17 @@ const styles = StyleSheet.create({
   selectedContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    flex: 1,
   },
   selectedLabel: {
     fontSize: 15,
+    flex: 1,
   },
+  selectedTextStyleHidden: {
+    fontSize: 1,
+    opacity: 0,
+    width: 0,
+    height: 0,
+    flex: 0,
+  }
 });

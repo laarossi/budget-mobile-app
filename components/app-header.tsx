@@ -6,6 +6,7 @@ import {
     TouchableOpacity,
     StyleSheet,
     ImageSourcePropType,
+    Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -60,6 +61,10 @@ export default function AppHeader({
     const navigation = useNavigation();
     const { onboardingStatus } = useAuth();
 
+    // Add extra padding for Android
+    const androidExtraPadding = Platform.OS === 'android' ? 10 : 0;
+    const paddingTop = insets.top + androidExtraPadding;
+
     const handleHomePress = () => {
         if (!isSignedIn) {
             router.push('/');
@@ -92,7 +97,7 @@ export default function AppHeader({
     };
 
     return (
-        <View style={[styles.container, { paddingTop: insets.top, backgroundColor: themedColors.headerBackground }]}>
+        <View style={[styles.container, { paddingTop: paddingTop, backgroundColor: themedColors.headerBackground }]}>
             {/* Decorative background circle */}
             <View style={styles.decorativeCircle} />
             
@@ -123,7 +128,7 @@ export default function AppHeader({
             </View>
 
             {/* Center: Title and Subtitle */}
-            <View style={[styles.centerGroup, { paddingTop: insets.top - 16 }]}>
+            <View style={[styles.centerGroup, { paddingTop: paddingTop - 16 }]}>
                 {subtitle && (
                     <Text 
                         style={styles.subtitle}

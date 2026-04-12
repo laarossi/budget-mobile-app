@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, Dimensions } from 'react-native';
-import CircularProgress from 'react-native-circular-progress-indicator';
+import { ProgressCircle } from '@/components/ui/progress-circle';
 import { Card } from '@/components/ui/card';
 import { Fonts } from '@/constants/theme';
 import { useThemeColor } from '@/hooks/use-theme-color';
@@ -45,22 +45,20 @@ export function MonthlySummary({
         <View style={styles.cardDecorativeCircle} />
         <View style={styles.cardMainSection}>
           <View style={styles.gaugeContainer}>
-            <CircularProgress
-              value={progressPercent}
-              radius={40}
-              duration={1000}
-              progressValueColor={textColor}
-              maxValue={100}
-              title={'Spent'}
-              titleColor={secondaryTextColor}
-              titleStyle={{ fontSize: 8, fontWeight: '600', fontFamily: Fonts.rounded }}
-              progressValueStyle={{ fontSize: 14 }}
-              activeStrokeColor={expenseColor}
-              inActiveStrokeColor={incomeSecondary}
-              inActiveStrokeOpacity={1}
-              valueSuffix={'%'}
-              lineCap="butt"
-            />
+            <ProgressCircle
+              progress={progressPercent / 100}
+              size={80}
+              thickness={6}
+              color={expenseColor}
+              unfilledColor={incomeSecondary}
+              showsText={true}
+              formatText={(progress) => `${Math.round(progress * 100)}%`}
+              textStyle={{ fontSize: 14, color: textColor, fontWeight: '600' }}
+            >
+               <View style={{ position: 'absolute', top: 50, width: '100%', alignItems: 'center' }}>
+                  <ThemedText style={{ fontSize: 8, fontWeight: '600', fontFamily: Fonts.rounded, color: secondaryTextColor }}>Spent</ThemedText>
+               </View>
+            </ProgressCircle>
           </View>
           
           <View style={styles.cardTextContent}>

@@ -154,7 +154,7 @@ export default function WelcomeScreen() {
 
           {/* Feature Pills Row */}
           <View style={styles.featureRow}>
-            {['Budgeting', 'AI Advisor', 'Savings', 'Debt'].map((feature) => (
+            {['Budgeting', 'Financial Advisor', 'Savings', 'Debt'].map((feature) => (
               <View
                 key={feature}
                 style={[styles.featurePill, { backgroundColor: pillBgColor }]}
