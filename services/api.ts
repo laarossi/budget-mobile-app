@@ -30,6 +30,8 @@ export const setOnLogout = (callback: () => void) => {
   onLogout = callback;
 };
 
+export const getOnLogout = () => onLogout;
+
 // Initialize token from SecureStore if possible
 export const initializeAuthToken = async () => {
   try {
@@ -103,11 +105,10 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
       // Only manage 401 (Authentication) errors globally in api.ts
       if (response.status === 401) {
-        console.warn(`[API Unauthorized] 401 response received. Showing auth error...`);
-        // Use a slight timeout to ensure any other navigation/state changes have settled
-        setTimeout(() => {
-          globalShowError('Session Expired', 'You need to authenticate again.', 'AUTHENTICATION_REQUIRED');
-        }, 100);
+        console.warn(`[API Unauthorized] 401 response received. Triggering logout...`);
+        if (onLogout) {
+          onLogout();
+        }
         throw apiError;
       }
       
@@ -136,6 +137,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 }
 
 export const api = {
+  getOnLogout: () => onLogout,
   get: <T>(endpoint: string, options?: RequestInit) => 
     request<T>(endpoint, { ...options, method: 'GET' }),
   
@@ -145,6 +147,6 @@ export const api = {
   put: <T>(endpoint: string, body: any, options?: RequestInit) => 
     request<T>(endpoint, { ...options, method: 'PUT', body: JSON.stringify(body) }),
   
-  delete: <T>(endpoint: string, options?: RequestInit) => 
-    request<T>(endpoint, { ...options, method: 'DELETE' }),
+  delete: <T>(endpoint: string, body?: any, options?: RequestInit) => 
+    request<T>(endpoint, { ...options, method: 'DELETE', body: body ? JSON.stringify(body) : undefined }),
 };

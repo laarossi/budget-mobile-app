@@ -12,8 +12,18 @@ export interface RecurringExpenseResponse {
     budgetId?: string; // Associated budget ID
     bankAccountId?: string; // Associated bank account ID
     userId: string; // Owner of the expense
+    deleted: boolean;
     createdAt: string;
     updatedAt: string;
+}
+
+export type RecurringExpenseDeletionStrategy = 
+  | 'ONLY_RECURRING' 
+  | 'RECURRING_AND_CURRENT_MONTH_TRANSACTIONS' 
+  | 'RECURRING_AND_ALL_TRANSACTIONS';
+
+export interface RecurringExpenseDeletionRequest {
+    strategy: RecurringExpenseDeletionStrategy;
 }
 
 export interface CreateRecurringExpenseRequest {
@@ -48,7 +58,8 @@ export const recurringExpenseService = {
   update: (id: string, data: UpdateRecurringExpenseRequest) => api.put<RecurringExpenseResponse>(`${API_BASE_URL}/${id}`, data),
 
   // Delete
-  delete: (id: string) => api.delete<{ message: string }>(`${API_BASE_URL}/${id}`),
+  delete: (id: string, strategy?: RecurringExpenseDeletionStrategy) => 
+    api.delete<{ message: string }>(`${API_BASE_URL}/${id}`, strategy ? { strategy } : undefined),
 
   // Get AI Prompt
   getAiPrompt: () => api.get<{ prompt: string }>(`${API_BASE_URL}/ai-prompt`),

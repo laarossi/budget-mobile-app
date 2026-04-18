@@ -12,8 +12,18 @@ export interface DebtResponse {
   totalPaidUntilPeriodInclusive: number; // Sum of all transactions linked to this debt up to the end of the requested period
   totalPaidInPeriod: number; // Sum of all transactions linked to this debt in the requested period
   status: DebtStatus;
+  deleted: boolean;
   createdAt: string; // ISO OffsetDateTime
   updatedAt: string; // ISO OffsetDateTime
+}
+
+export type DebtDeletionStrategy = 
+  | 'ONLY_DEBT' 
+  | 'DEBT_AND_CURRENT_MONTH_TRANSACTIONS' 
+  | 'DEBT_AND_ALL_TRANSACTIONS';
+
+export interface DebtDeletionRequest {
+  strategy: DebtDeletionStrategy;
 }
 
 export interface CreateDebtRequest {
@@ -47,8 +57,8 @@ export const debtService = {
   updateDebt: (id: string, data: UpdateDebtRequest) =>
     api.put<DebtResponse>(`/debts/${id}`, data),
 
-  deleteDebt: (id: string) =>
-    api.delete<void>(`/debts/${id}`),
+  deleteDebt: (id: string, strategy?: DebtDeletionStrategy) =>
+    api.delete<void>(`/debts/${id}`, strategy ? { strategy } : undefined),
 
   getDebtTransactions: (id: string, month?: number, year?: number) => {
     const params = new URLSearchParams();

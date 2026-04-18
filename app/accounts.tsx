@@ -3,7 +3,6 @@ import {
   View,
   StyleSheet,
   FlatList,
-  SafeAreaView,
   TouchableOpacity,
   ActivityIndicator,
   TextInput,

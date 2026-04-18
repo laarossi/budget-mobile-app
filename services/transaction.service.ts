@@ -16,6 +16,7 @@ export interface TransactionResponse {
   debtId?: string;
   savingGoalId?: string;
   incomeId?: string;
+  recurringExpenseId?: string;
   isRecurring: boolean;
   createdAt: string;
   updatedAt: string;

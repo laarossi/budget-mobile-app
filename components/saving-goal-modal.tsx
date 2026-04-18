@@ -101,28 +101,42 @@ export function SavingGoalModal({ visible, onClose, onSuccess, goal }: SavingGoa
 
     Alert.alert(
       'Delete Goal',
-      'Are you sure you want to delete this saving goal?',
+      `How would you like to delete "${goal.name}"?`,
       [
         { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Delete', 
+          text: 'Delete Goal Only', 
           style: 'destructive',
-          onPress: async () => {
-            setLoading(true);
-            const success = await wrapApiCall(
-              () => savingGoalService.deleteGoal(goal.id),
-              'Delete Goal Error',
-              'SavingGoalModal'
-            );
-            setLoading(false);
-            if (success) {
-              onClose();
-              onSuccess();
-            }
-          }
+          onPress: () => performDelete('ONLY_SAVING_GOAL')
+        },
+        { 
+          text: 'Delete Current Month History', 
+          style: 'destructive',
+          onPress: () => performDelete('SAVING_GOAL_AND_CURRENT_MONTH_TRANSACTIONS')
+        },
+        { 
+          text: 'Delete Everything (Permanent)', 
+          style: 'destructive',
+          onPress: () => performDelete('SAVING_GOAL_AND_ALL_TRANSACTIONS')
         }
       ]
     );
+  };
+
+  const performDelete = async (strategy: SavingGoalDeletionStrategy) => {
+    if (!goal) return;
+    
+    setLoading(true);
+    const success = await wrapApiCall(
+      () => savingGoalService.deleteGoal(goal.id, strategy),
+      'Delete Goal Error',
+      'SavingGoalModal'
+    );
+    setLoading(false);
+    if (success) {
+      onClose();
+      onSuccess();
+    }
   };
 
   return (

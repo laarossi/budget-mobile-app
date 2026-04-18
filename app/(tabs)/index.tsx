@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { StyleSheet, View, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GradientBackground } from '@/components/gradient-background';
 import { Bell, User, ArrowUpRight, ArrowDownRight, Sparkles, Plus, Wallet, CreditCard, ShoppingBag, Banknote, Landmark, Pizza, Zap } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
@@ -39,6 +39,7 @@ export default function IndexScreen() {
   const { handleError } = useError();
   const { wrapApiCall } = useApiWrapper();
   const { currentMonth, currentYear } = usePeriod();
+  const insets = useSafeAreaInsets();
   const monthName = new Date(currentYear, currentMonth - 1).toLocaleString('en-US', { month: 'long' });
 
   const [loading, setLoading] = useState(true);
@@ -114,7 +115,7 @@ export default function IndexScreen() {
   }
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <GradientBackground />
       <MonthSelector />
       <ScrollView 
@@ -401,7 +402,7 @@ export default function IndexScreen() {
 
         <View style={{ height: 100 }} />
       </ScrollView>
-    </ThemedView>
+    </View>
   );
 }
 

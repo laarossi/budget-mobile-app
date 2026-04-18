@@ -4,13 +4,13 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { PieChart, ArrowRight, Plus, Trash2 } from 'lucide-react-native';
 import { ThemedText } from '@/components/themed-text';
@@ -51,6 +51,7 @@ export default function BudgetScreen() {
   const router = useRouter();
   const { updateOnboardingStatus } = useAuth();
   const { showError } = useError();
+  const insets = useSafeAreaInsets();
 
   const backgroundColor = '#FFFFFF';
   const surfaceColor = useThemeColor({}, 'surface');
@@ -122,7 +123,7 @@ export default function BudgetScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={[styles.container, { backgroundColor, paddingTop: insets.top }]}>
       <OnboardingHeader 
         currentStep={4}
         totalSteps={4}

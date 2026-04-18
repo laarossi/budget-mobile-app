@@ -1,9 +1,9 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { StyleSheet, View, ScrollView, TouchableOpacity, ActivityIndicator, Dimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useNavigation } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { ChevronLeft, Search, Filter } from 'lucide-react-native';
+import { ChevronLeft, Search, Filter, AlertCircle } from 'lucide-react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -11,6 +11,7 @@ import { GradientBackground } from '@/components/gradient-background';
 import { MonthSelector } from '@/components/month-selector';
 import { TransactionItem } from '@/components/transaction-item';
 import { TransactionDetailModal } from '@/components/transaction-detail-modal';
+import { NotFound } from '@/components/ui/not-found';
 import { Colors, Fonts } from '@/constants/theme';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { usePeriod } from '@/context/PeriodContext';
@@ -20,6 +21,7 @@ import { debtService, DebtResponse } from '@/services/debt.service';
 import { savingGoalService, SavingGoalResponse } from '@/services/saving-goal.service';
 import { bankAccountService, BankAccountResponse } from '@/services/bank-account.service';
 import { incomeService, Income } from '@/services/income.service';
+import { recurringExpenseService, RecurringExpenseResponse } from '@/services/recurring-expense.service';
 import { useApiWrapper } from '@/hooks/use-api-wrapper';
 import { Input } from '@/components/ui/input';
 
@@ -29,6 +31,7 @@ export default function HistoryScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const { currentMonth, currentYear } = usePeriod();
+  const insets = useSafeAreaInsets();
   const { wrapApiCall } = useApiWrapper();
 
   const [loading, setLoading] = useState(true);
@@ -43,6 +46,7 @@ export default function HistoryScreen() {
   const [savingGoals, setSavingGoals] = useState<SavingGoalResponse[]>([]);
   const [bankAccounts, setBankAccounts] = useState<BankAccountResponse[]>([]);
   const [incomes, setIncomes] = useState<Income[]>([]);
+  const [recurringExpenses, setRecurringExpenses] = useState<RecurringExpenseResponse[]>([]);
 
   const headerTintColor = useThemeColor({}, 'headerText');
   const tintColor = useThemeColor({}, 'tint');
@@ -59,19 +63,21 @@ export default function HistoryScreen() {
           debtService.getDebts(),
           savingGoalService.getGoals(),
           bankAccountService.getAccounts(),
-          incomeService.getIncomes()
+          incomeService.getIncomes(),
+          recurringExpenseService.getAll()
         ]),
         'Fetch History Error'
       );
 
       if (results) {
-        const [transRes, budgetRes, debtRes, goalRes, accountRes, incomeRes] = results;
+        const [transRes, budgetRes, debtRes, goalRes, accountRes, incomeRes, recurringRes] = results;
         setTransactions(transRes.data);
         setBudgets(budgetRes.data);
         setDebts(debtRes.data);
         setSavingGoals(goalRes.data);
         setBankAccounts(accountRes.data);
         setIncomes(incomeRes.data);
+        setRecurringExpenses(recurringRes.data);
       }
     } finally {
       setLoading(false);
@@ -131,6 +137,12 @@ export default function HistoryScreen() {
     return goal ? goal.name : undefined;
   };
 
+  const getRecurringExpenseName = (id?: string) => {
+    if (!id) return undefined;
+    const expense = recurringExpenses.find(e => e.id === id);
+    return expense ? expense.name : undefined;
+  };
+
   return (
     <ThemedView style={styles.container}>
       <GradientBackground />
@@ -164,14 +176,17 @@ export default function HistoryScreen() {
                   budgetName={getBudgetName(item.budgetId)}
                   debtName={getDebtName(item.debtId)}
                   savingGoalName={getSavingGoalName(item.savingGoalId)}
+                  recurringExpenseName={getRecurringExpenseName(item.recurringExpenseId)}
                   isOdd={index % 2 !== 0}
                 />
               ))}
             </View>
           ) : (
-            <View style={styles.emptyContainer}>
-              <ThemedText type="secondary">No transactions found</ThemedText>
-            </View>
+            <NotFound
+              icon={<AlertCircle size={48} color={tintColor} />}
+              title="No transactions found"
+              description={searchQuery ? `No transactions match "${searchQuery}" for this period.` : "You haven't recorded any transactions for this period yet."}
+            />
           )}
           <View style={{ height: 100 }} />
         </ScrollView>
@@ -188,6 +203,7 @@ export default function HistoryScreen() {
         debts={debts}
         savingGoals={savingGoals}
         incomes={incomes}
+        recurringExpenseName={selectedTransaction ? getRecurringExpenseName(selectedTransaction.recurringExpenseId) : undefined}
       />
     </ThemedView>
   );

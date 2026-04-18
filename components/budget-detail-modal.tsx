@@ -60,23 +60,28 @@ export function BudgetDetailModal({ visible, onClose, onEdit, onSuccess, budget 
         { 
           text: 'Delete Budget Only', 
           style: 'destructive',
-          onPress: () => performDelete(false)
+          onPress: () => performDelete('ONLY_BUDGET')
         },
         { 
-          text: 'Delete Budget & Transactions', 
+          text: 'Delete Current Month History', 
           style: 'destructive',
-          onPress: () => performDelete(true)
+          onPress: () => performDelete('BUDGET_AND_CURRENT_MONTH_TRANSACTIONS')
+        },
+        { 
+          text: 'Delete Everything (Permanent)', 
+          style: 'destructive',
+          onPress: () => performDelete('BUDGET_AND_ALL_TRANSACTIONS')
         }
       ]
     );
   };
 
-  const performDelete = async (deleteRelatedTransactions: boolean) => {
+  const performDelete = async (strategy: BudgetDeletionStrategy) => {
     if (!budget) return;
     
     setLoading(true);
     const result = await wrapApiCall(
-      () => budgetService.deleteBudget(budget.id, deleteRelatedTransactions),
+      () => budgetService.deleteBudget(budget.id, strategy),
       'Delete Budget Error',
       'BudgetDetailModal'
     );

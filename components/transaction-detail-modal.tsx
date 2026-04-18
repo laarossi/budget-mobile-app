@@ -37,6 +37,7 @@ interface TransactionDetailModalProps {
   debts?: DebtResponse[];
   savingGoals?: SavingGoalResponse[];
   incomes?: Income[];
+  recurringExpenseName?: string;
 }
 
 export function TransactionDetailModal({ 
@@ -49,7 +50,8 @@ export function TransactionDetailModal({
   budgets = [],
   debts = [],
   savingGoals = [],
-  incomes = []
+  incomes = [],
+  recurringExpenseName
 }: TransactionDetailModalProps) {
   const { wrapApiCall } = useApiWrapper();
   const [submitting, setSubmitting] = React.useState(false);
@@ -188,6 +190,7 @@ export function TransactionDetailModal({
   };
 
   const allocationInfo = getAllocationInfo();
+  const displayName = transaction.merchant || (transaction.isRecurring && recurringExpenseName) || allocationInfo?.value || 'Transaction';
 
   return (
     <BaseModal
@@ -204,6 +207,12 @@ export function TransactionDetailModal({
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.amountSection}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <ThemedText style={styles.merchantHeader}>{displayName}</ThemedText>
+            {transaction.isRecurring && (
+              <Repeat size={18} color={textSecondaryColor} />
+            )}
+          </View>
           <ThemedText style={[styles.amountText, { color: isOutflow ? expenseColor : incomeColor }]}>
             {isOutflow ? '-' : '+'}${transaction.amount.toLocaleString()}
           </ThemedText>
@@ -219,7 +228,7 @@ export function TransactionDetailModal({
         <DetailItem 
           icon={Tag} 
           label="Merchant" 
-          value={transaction.merchant} 
+          value={displayName} 
         />
         
         <DetailItem 
@@ -253,7 +262,8 @@ export function TransactionDetailModal({
           <DetailItem 
             icon={Repeat} 
             label="Frequency" 
-            value="Recurring" 
+            value={recurringExpenseName ? `Recurring (${recurringExpenseName})` : "Recurring"} 
+            color={textSecondaryColor}
           />
         ) : null}
 
@@ -347,6 +357,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.rounded,
     lineHeight: 52,
     paddingVertical: 4,
+  },
+  merchantHeader: {
+    fontSize: 18,
+    fontWeight: '700',
+    fontFamily: Fonts.rounded,
+    opacity: 0.9,
   },
   statusBadge: {
     marginTop: 8,

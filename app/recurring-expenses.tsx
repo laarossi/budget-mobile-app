@@ -3,11 +3,11 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useError } from '@/context/ErrorContext';
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
@@ -19,14 +19,16 @@ import {
   Calendar, 
   DollarSign, 
   Repeat,
-  Clock
+  Clock,
+  AlertCircle
 } from 'lucide-react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { Fonts } from '@/constants/theme';
 import { Card } from '@/components/ui/card';
-import { recurringExpenseService, RecurringExpenseResponse } from '@/services/recurring-expense.service';
+import { NotFound } from '@/components/ui/not-found';
+import { recurringExpenseService, RecurringExpenseResponse, RecurringExpenseDeletionStrategy } from '@/services/recurring-expense.service';
 import { CategoryIcon } from '@/components/category-icon';
 import { RecurringExpenseModal } from '@/components/recurring-expense-modal';
 import { GradientBackground } from '@/components/gradient-background';
@@ -71,26 +73,41 @@ export default function RecurringExpensesScreen() {
     setModalVisible(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = (id: string, name: string) => {
     Alert.alert(
       'Delete Recurring Expense',
-      'Are you sure you want to delete this recurring expense?',
+      `How would you like to delete "${name}"?`,
       [
         { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Delete', 
+          text: 'Delete Expense Only', 
           style: 'destructive',
-          onPress: async () => {
-            try {
-              await recurringExpenseService.delete(id);
-              setExpenses(expenses.filter(e => e.id !== id));
-            } catch (error) {
-              handleError(error, 'Delete Recurring Expense Error');
-            }
-          }
+          onPress: () => performDelete(id, 'ONLY_RECURRING')
         },
+        { 
+          text: 'Delete Current Month History', 
+          style: 'destructive',
+          onPress: () => performDelete(id, 'RECURRING_AND_CURRENT_MONTH_TRANSACTIONS')
+        },
+        { 
+          text: 'Delete Everything (Permanent)', 
+          style: 'destructive',
+          onPress: () => performDelete(id, 'RECURRING_AND_ALL_TRANSACTIONS')
+        }
       ]
     );
+  };
+
+  const performDelete = async (id: string, strategy: RecurringExpenseDeletionStrategy) => {
+    try {
+      setLoading(true);
+      await recurringExpenseService.delete(id, strategy);
+      await fetchExpenses();
+    } catch (error) {
+      handleError(error, 'Delete Recurring Expense Error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleModalSuccess = () => {
@@ -111,7 +128,7 @@ export default function RecurringExpensesScreen() {
   return (
     <ThemedView style={styles.container}>
       <GradientBackground />
-      <SafeAreaView style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
             <ChevronLeft size={28} color={textColor} />
@@ -138,12 +155,16 @@ export default function RecurringExpensesScreen() {
             showsVerticalScrollIndicator={false}
           >
             {expenses.length === 0 ? (
-              <View style={styles.emptyContainer}>
-                <Repeat size={64} color={textSecondaryColor} strokeWidth={1} />
-                <ThemedText style={[styles.emptyText, { color: textSecondaryColor }]}>
-                  No recurring expenses found.
-                </ThemedText>
-              </View>
+              <NotFound
+                icon={<AlertCircle size={48} color={textSecondaryColor} />}
+                title="No recurring expenses found"
+                description="Manage your subscriptions and regular bills in one place."
+                actionTitle="Add Expense"
+                onAction={() => {
+                  setEditingExpense(undefined);
+                  setModalVisible(true);
+                }}
+              />
             ) : (
               expenses.map((expense) => (
                 <Card key={expense.id} style={styles.expenseCard}>
@@ -188,7 +209,7 @@ export default function RecurringExpensesScreen() {
                         <Edit2 size={18} color={tintColor} />
                       </TouchableOpacity>
                       <TouchableOpacity 
-                        onPress={() => handleDelete(expense.id)}
+                        onPress={() => handleDelete(expense.id, expense.name)}
                         style={[styles.actionButton, { backgroundColor: surfaceColor, borderColor }]}
                       >
                         <Trash2 size={18} color={expenseColor} />
@@ -200,7 +221,7 @@ export default function RecurringExpensesScreen() {
             )}
           </ScrollView>
         )}
-      </SafeAreaView>
+      </View>
 
       <RecurringExpenseModal 
         visible={modalVisible}

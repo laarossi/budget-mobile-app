@@ -14,6 +14,7 @@ import { debtService, DebtResponse } from '@/services/debt.service';
 import { savingGoalService, SavingGoalResponse } from '@/services/saving-goal.service';
 import { bankAccountService, BankAccountResponse } from '@/services/bank-account.service';
 import { incomeService, Income } from '@/services/income.service';
+import { recurringExpenseService, RecurringExpenseResponse } from '@/services/recurring-expense.service';
 
 export function TransactionList() {
   const router = useRouter();
@@ -27,6 +28,7 @@ export function TransactionList() {
   const [savingGoals, setSavingGoals] = useState<SavingGoalResponse[]>([]);
   const [bankAccounts, setBankAccounts] = useState<BankAccountResponse[]>([]);
   const [incomes, setIncomes] = useState<Income[]>([]);
+  const [recurringExpenses, setRecurringExpenses] = useState<RecurringExpenseResponse[]>([]);
 
   useEffect(() => {
     fetchTransactions();
@@ -40,13 +42,14 @@ export function TransactionList() {
   const fetchTransactions = async () => {
     try {
       setLoading(true);
-      const [transRes, budgetRes, debtRes, goalRes, accountRes, incomeRes] = await Promise.all([
+      const [transRes, budgetRes, debtRes, goalRes, accountRes, incomeRes, recurringRes] = await Promise.all([
         transactionService.getTransactions(),
         budgetService.getBudgets(),
         debtService.getDebts(),
         savingGoalService.getGoals(),
         bankAccountService.getAccounts(),
-        incomeService.getIncomes()
+        incomeService.getIncomes(),
+        recurringExpenseService.getAll()
       ]);
       setTransactions(transRes.data.slice(0, 5)); // Only show top 5 on dashboard
       setBudgets(budgetRes.data);
@@ -54,6 +57,7 @@ export function TransactionList() {
       setSavingGoals(goalRes.data);
       setBankAccounts(accountRes.data);
       setIncomes(incomeRes.data);
+      setRecurringExpenses(recurringRes.data);
     } catch (error) {
       handleError(error, 'Fetch Transactions Error');
     } finally {
@@ -91,6 +95,12 @@ export function TransactionList() {
     return goal ? goal.name : undefined;
   };
 
+  const getRecurringExpenseName = (id?: string) => {
+    if (!id) return undefined;
+    const expense = recurringExpenses.find(e => e.id === id);
+    return expense ? expense.name : undefined;
+  };
+
   return (
     <Card style={styles.container}>
       <View style={styles.header}>
@@ -116,6 +126,7 @@ export function TransactionList() {
               budgetName={getBudgetName(item.budgetId)}
               debtName={getDebtName(item.debtId)}
               savingGoalName={getSavingGoalName(item.savingGoalId)}
+              recurringExpenseName={getRecurringExpenseName(item.recurringExpenseId)}
             />
           ))
         ) : (
@@ -134,6 +145,7 @@ export function TransactionList() {
           debts={debts}
           savingGoals={savingGoals}
           incomes={incomes}
+          recurringExpenseName={selectedTransaction ? getRecurringExpenseName(selectedTransaction.recurringExpenseId) : undefined}
       />
     </Card>
   );

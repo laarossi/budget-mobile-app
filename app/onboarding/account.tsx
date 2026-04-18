@@ -4,13 +4,13 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Landmark, ArrowRight, CreditCard, Wallet, Plus, Trash2, Tag, Coins } from 'lucide-react-native';
 import { ThemedText } from '@/components/themed-text';
@@ -40,6 +40,7 @@ export default function AccountScreen() {
   const router = useRouter();
   const { updateOnboardingStatus } = useAuth();
   const { showError, handleError } = useError();
+  const insets = useSafeAreaInsets();
 
   const backgroundColor = '#FFFFFF';
   const surfaceColor = useThemeColor({}, 'surface');
@@ -85,7 +86,7 @@ export default function AccountScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={[styles.container, { backgroundColor, paddingTop: insets.top }]}>
       <OnboardingHeader 
         currentStep={2}
         totalSteps={4}

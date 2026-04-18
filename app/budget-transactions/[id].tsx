@@ -3,10 +3,10 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useNavigation } from '@react-navigation/native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -24,7 +24,8 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { budgetService, Budget } from '@/services/budget.service';
-import { TransactionResponse } from '@/services/transaction.service';
+import { transactionService, TransactionResponse } from '@/services/transaction.service';
+import { recurringExpenseService, RecurringExpenseResponse } from '@/services/recurring-expense.service';
 import { useError } from '@/context/ErrorContext';
 import { Card } from '@/components/ui/card';
 import { MonthSelector } from '@/components/month-selector';
@@ -50,6 +51,7 @@ export default function BudgetTransactionsScreen() {
   const [budget, setBudget] = useState<Budget | null>(null);
   const [transactions, setTransactions] = useState<TransactionResponse[]>([]);
   const [bankAccounts, setBankAccounts] = useState<BankAccountResponse[]>([]);
+  const [recurringExpenses, setRecurringExpenses] = useState<RecurringExpenseResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTransaction, setSelectedTransaction] = useState<TransactionResponse | null>(null);
   const [detailModalVisible, setDetailModalVisible] = useState(false);
@@ -94,15 +96,17 @@ export default function BudgetTransactionsScreen() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [budgetRes, transRes, accountsRes] = await Promise.all([
+      const [budgetRes, transRes, accountsRes, recurringRes] = await Promise.all([
         budgetService.getBudget(id as string, currentMonth, currentYear),
         budgetService.getBudgetTransactions(id as string, currentMonth, currentYear),
-        bankAccountService.getAccounts()
+        bankAccountService.getAccounts(),
+        recurringExpenseService.getAll()
       ]);
 
       setBudget(budgetRes.data);
       setTransactions(transRes.data);
       setBankAccounts(accountsRes.data);
+      setRecurringExpenses(recurringRes.data);
 
       if (budgetRes.data) {
         navigation.setOptions({
@@ -135,6 +139,12 @@ export default function BudgetTransactionsScreen() {
     return account ? account.name : 'Unknown Account';
   };
 
+  const getRecurringExpenseName = (recurringId?: string) => {
+    if (!recurringId) return undefined;
+    const expense = recurringExpenses.find(e => e.id === recurringId);
+    return expense ? expense.name : undefined;
+  };
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
@@ -154,7 +164,7 @@ export default function BudgetTransactionsScreen() {
 
   return (
     <ThemedView style={[styles.container, { backgroundColor }]}>
-      <SafeAreaView style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
         <MonthSelector 
           month={currentMonth} 
           year={currentYear} 
@@ -201,44 +211,49 @@ export default function BudgetTransactionsScreen() {
               style={{ marginTop: 20 }}
             />
           ) : (
-            transactions.map((transaction) => (
-              <Card key={transaction.id} style={styles.transactionCard}>
-                <TouchableOpacity 
-                  onPress={() => {
-                    setSelectedTransaction(transaction);
-                    setDetailModalVisible(true);
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <View style={styles.transactionContent}>
-                    <View style={[styles.iconContainer, { backgroundColor: transaction.direction === TransactionDirection.INFLOW ? incomeColor + '20' : expenseColor + '20' }]}>
-                      {transaction.direction === TransactionDirection.INFLOW ? (
-                        <TrendingUp size={20} color={incomeColor} />
-                      ) : (
-                        <TrendingDown size={20} color={expenseColor} />
-                      )}
-                    </View>
-                    
-                    <View style={styles.transactionInfo}>
-                      <ThemedText numberOfLines={1} ellipsizeMode="tail" style={styles.merchantText}>{transaction.merchant}</ThemedText>
-                      <View style={styles.transactionMeta}>
-                        <Calendar size={12} color={secondaryTextColor} />
-                        <ThemedText numberOfLines={1} ellipsizeMode="tail" style={[styles.metaText, { color: secondaryTextColor }]}>
-                          {formatDate(transaction.date)}
-                        </ThemedText>
+            transactions.map((transaction) => {
+              const recurringExpenseName = getRecurringExpenseName(transaction.recurringExpenseId);
+              const displayName = transaction.merchant || (transaction.isRecurring && recurringExpenseName) || (budget?.name || 'Budget Expense');
+              
+              return (
+                <Card key={transaction.id} style={styles.transactionCard}>
+                  <TouchableOpacity 
+                    onPress={() => {
+                      setSelectedTransaction(transaction);
+                      setDetailModalVisible(true);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <View style={styles.transactionContent}>
+                      <View style={[styles.iconContainer, { backgroundColor: transaction.direction === TransactionDirection.INFLOW ? incomeColor + '20' : expenseColor + '20' }]}>
+                        {transaction.direction === TransactionDirection.INFLOW ? (
+                          <TrendingUp size={20} color={incomeColor} />
+                        ) : (
+                          <TrendingDown size={20} color={expenseColor} />
+                        )}
                       </View>
-                    </View>
+                      
+                      <View style={styles.transactionInfo}>
+                        <ThemedText numberOfLines={1} ellipsizeMode="tail" style={styles.merchantText}>{displayName}</ThemedText>
+                        <View style={styles.transactionMeta}>
+                          <Calendar size={12} color={secondaryTextColor} />
+                          <ThemedText numberOfLines={1} ellipsizeMode="tail" style={[styles.metaText, { color: secondaryTextColor }]}>
+                            {formatDate(transaction.date)}
+                          </ThemedText>
+                        </View>
+                      </View>
 
-                    <ThemedText style={[
-                      styles.amountText,
-                      { color: transaction.direction === TransactionDirection.INFLOW ? incomeColor : expenseColor }
-                    ]}>
-                      {transaction.direction === TransactionDirection.INFLOW ? '+' : '-'}${transaction.amount.toFixed(2)}
-                    </ThemedText>
-                  </View>
-                </TouchableOpacity>
-              </Card>
-            ))
+                      <ThemedText style={[
+                        styles.amountText,
+                        { color: transaction.direction === TransactionDirection.INFLOW ? incomeColor : expenseColor }
+                      ]}>
+                        {transaction.direction === TransactionDirection.INFLOW ? '+' : '-'}${transaction.amount.toFixed(2)}
+                      </ThemedText>
+                    </View>
+                  </TouchableOpacity>
+                </Card>
+              );
+            })
           )}
         </ScrollView>
         <TransactionDetailModal
@@ -253,8 +268,9 @@ export default function BudgetTransactionsScreen() {
           transaction={selectedTransaction}
           getAccountName={getAccountName}
           budgets={budget ? [budget] : []}
+          recurringExpenseName={selectedTransaction ? getRecurringExpenseName(selectedTransaction.recurringExpenseId) : undefined}
         />
-      </SafeAreaView>
+      </View>
     </ThemedView>
   );
 }

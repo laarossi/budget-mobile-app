@@ -4,7 +4,6 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -12,6 +11,7 @@ import {
   ActivityIndicator,
   Modal,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { User, Calendar, Users, ArrowRight, Globe, Coins } from 'lucide-react-native';
 import { ThemedText } from '@/components/themed-text';
@@ -74,6 +74,7 @@ export default function PersonalInfoScreen() {
   const router = useRouter();
   const { updateOnboardingStatus } = useAuth();
   const { showError } = useError();
+  const insets = useSafeAreaInsets();
 
   const backgroundColor = '#FFFFFF';
   const surfaceColor = useThemeColor({}, 'surface');
@@ -113,7 +114,7 @@ export default function PersonalInfoScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={[styles.container, { backgroundColor, paddingTop: insets.top }]}>
       <OnboardingHeader 
         currentStep={1}
         totalSteps={4}

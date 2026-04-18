@@ -11,8 +11,18 @@ export interface SavingGoalResponse {
   totalSaved: number; // Sum of all transactions linked to this goal
   totalSavedInPeriod: number; // Sum of all transactions linked to this goal in the requested period
   totalSavedUntilPeriodInclusive: number; // Sum of all transactions linked to this goal until the end of the requested period
+  deleted: boolean;
   createdAt: string; // OffsetDateTime
   updatedAt: string; // OffsetDateTime
+}
+
+export type SavingGoalDeletionStrategy = 
+  | 'ONLY_SAVING_GOAL' 
+  | 'SAVING_GOAL_AND_CURRENT_MONTH_TRANSACTIONS' 
+  | 'SAVING_GOAL_AND_ALL_TRANSACTIONS';
+
+export interface SavingGoalDeletionRequest {
+  strategy: SavingGoalDeletionStrategy;
 }
 
 export interface CreateSavingGoalRequest {
@@ -45,8 +55,8 @@ export const savingGoalService = {
   updateGoal: (id: string, data: UpdateSavingGoalRequest) =>
     api.put<SavingGoalResponse>(`/saving-goals/${id}`, data),
 
-  deleteGoal: (id: string) =>
-    api.delete<void>(`/saving-goals/${id}`),
+  deleteGoal: (id: string, strategy?: SavingGoalDeletionStrategy) =>
+    api.delete<void>(`/saving-goals/${id}`, strategy ? { strategy } : undefined),
   
   getSavingGoalTransactions: (id: string, month?: number, year?: number) => {
     const params = new URLSearchParams();

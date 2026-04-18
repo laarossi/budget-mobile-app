@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, View, Pressable, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {Camera, Edit3, ChevronRight, Landmark, Target, PieChart, Coins, Repeat} from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
@@ -13,6 +13,7 @@ import { RecurringExpenseModal } from '@/components/recurring-expense-modal';
 
 export function AddTransactionScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const cardBg = useThemeColor({}, 'surface');
   const tintColor = useThemeColor({}, 'tint');
   const borderColor = useThemeColor({}, 'border');

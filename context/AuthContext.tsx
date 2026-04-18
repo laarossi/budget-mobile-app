@@ -26,9 +26,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Register global logout callback for 401 errors
     setOnLogout(() => {
-      // Show auth error modal via globalShowError
-      const { globalShowError } = require('@/services/error-handler');
-      globalShowError('Session Expired', 'You need to authenticate again.', 'AUTHENTICATION_REQUIRED');
+      console.log('Session expired, logging out...');
+      logout();
     });
 
     // Check initial auth state

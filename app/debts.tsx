@@ -13,7 +13,7 @@ import {
 import { useLocalSearchParams, useRouter, useNavigation } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { 
-  Plus, 
+  Plus, AlertCircle
 } from 'lucide-react-native';
 import { DebtType, Status as DebtStatus, DebtTypeLabels, DebtStatusLabels } from '@/constants';
 import { useThemeColor } from '@/hooks/use-theme-color';
@@ -23,7 +23,8 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { debtService, DebtResponse, CreateDebtRequest, UpdateDebtRequest } from '@/services/debt.service';
+import { NotFound } from '@/components/ui/not-found';
+import { debtService, DebtResponse, CreateDebtRequest, UpdateDebtRequest, DebtDeletionStrategy } from '@/services/debt.service';
 import { DebtDetailModal } from '@/components/debt-detail-modal';
 import { DebtModal } from '@/components/debt-modal';
 import { GradientBackground } from '@/components/gradient-background';
@@ -94,29 +95,41 @@ export default function DebtsScreen() {
     setDetailModalVisible(true);
   };
 
-  const handleDeleteDebt = (id: string) => {
+  const handleDeleteDebt = (id: string, lender?: string) => {
     Alert.alert(
       'Delete Debt',
-      'Are you sure you want to delete this debt entry?',
+      `How would you like to delete "${lender || 'this debt entry'}"?`,
       [
         { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
+        { 
+          text: 'Delete Debt Only', 
           style: 'destructive',
-          onPress: async () => {
-            try {
-              setLoading(true);
-              await debtService.deleteDebt(id);
-              setDebts(debts.filter(d => d.id !== id));
-            } catch (error: any) {
-              handleError(error, 'Delete Debt Error');
-            } finally {
-              setLoading(false);
-            }
-          }
+          onPress: () => performDeleteDebt(id, 'ONLY_DEBT')
+        },
+        { 
+          text: 'Delete Current Month History', 
+          style: 'destructive',
+          onPress: () => performDeleteDebt(id, 'DEBT_AND_CURRENT_MONTH_TRANSACTIONS')
+        },
+        { 
+          text: 'Delete Everything (Permanent)', 
+          style: 'destructive',
+          onPress: () => performDeleteDebt(id, 'DEBT_AND_ALL_TRANSACTIONS')
         }
       ]
     );
+  };
+
+  const performDeleteDebt = async (id: string, strategy: DebtDeletionStrategy) => {
+    try {
+      setLoading(true);
+      await debtService.deleteDebt(id, strategy);
+      await fetchData();
+    } catch (error: any) {
+      handleError(error, 'Delete Debt Error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const accountDropdownData = [
@@ -131,7 +144,7 @@ export default function DebtsScreen() {
         item={item}
         onPress={() => handleDebtPress(item)}
         onEditIconPress={() => handleEditPress(item)}
-        onDeletePress={() => handleDeleteDebt(item.id)}
+        onDeletePress={() => handleDeleteDebt(item.id, item.lender)}
         monthName={monthName}
       />
     );
@@ -173,9 +186,16 @@ export default function DebtsScreen() {
               {debts.length > 0 ? (
                 debts.map(item => renderDebtItem(item))
               ) : (
-                <View style={styles.emptyState}>
-                  <ThemedText>No debts recorded.</ThemedText>
-                </View>
+                <NotFound
+                  icon={<AlertCircle size={48} color={tintColor} />}
+                  title="No debts recorded"
+                  description="Keep track of your loans and liabilities here to manage your repayments effectively."
+                  actionTitle="Add Debt"
+                  onAction={() => {
+                    setSelectedDebt(null);
+                    setModalVisible(true);
+                  }}
+                />
               )}
             </View>
           </ScrollView>

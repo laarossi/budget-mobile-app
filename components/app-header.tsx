@@ -98,9 +98,6 @@ export default function AppHeader({
 
     return (
         <View style={[styles.container, { paddingTop: paddingTop, backgroundColor: themedColors.headerBackground }]}>
-            {/* Decorative background circle */}
-            <View style={styles.decorativeCircle} />
-            
             {/* Left side: Hamburger menu or Back Button */}
             <View style={styles.leftGroup}>
                 <TouchableOpacity
@@ -185,16 +182,6 @@ const styles = StyleSheet.create({
         paddingBottom: 16,
         minHeight: 70,
         overflow: 'hidden',
-    },
-    decorativeCircle: {
-        position: 'absolute',
-        width: 100,
-        height: 100,
-        borderRadius: 50,
-        top: -20,
-        right: -20,
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        pointerEvents: 'none',
     },
     leftGroup: {
         flexDirection: 'row',

@@ -9,8 +9,18 @@ export interface Income {
   amount: number;
   frequency: Period;
   nextPaymentDate?: string;
+  deleted: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export type IncomeDeletionStrategy = 
+  | 'ONLY_INCOME' 
+  | 'INCOME_AND_CURRENT_MONTH_TRANSACTIONS' 
+  | 'INCOME_AND_ALL_TRANSACTIONS';
+
+export interface IncomeDeletionRequest {
+  strategy: IncomeDeletionStrategy;
 }
 
 export interface SetIncomeRequest {
@@ -32,6 +42,6 @@ export const incomeService = {
   updateIncome: (id: string, data: SetIncomeRequest) =>
     api.put<Income>(`/incomes/${id}`, data),
 
-  deleteIncome: (id: string) =>
-    api.delete<void>(`/incomes/${id}`),
+  deleteIncome: (id: string, strategy?: IncomeDeletionStrategy) =>
+    api.delete<void>(`/incomes/${id}`, strategy ? { strategy } : undefined),
 };

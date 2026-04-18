@@ -71,8 +71,6 @@ export function MonthSelector({ month: propMonth, year: propYear, onChange }: Mo
       style={[styles.container, { backgroundColor: tintColor }]}
       onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
     >
-      {/* Decorative background circle */}
-      <View style={styles.decorativeCircle} />
       <ScrollView
         ref={scrollViewRef}
         horizontal
@@ -127,15 +125,6 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     paddingTop: 10,
     overflow: 'hidden',
-  },
-  decorativeCircle: {
-    position: 'absolute',
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    bottom: -30,
-    left: -20,
-    backgroundColor: 'rgba(255,255,255,0.08)',
   },
   scrollContent: {
     gap: 10,

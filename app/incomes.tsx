@@ -12,7 +12,7 @@ import {
 import { useError } from '@/context/ErrorContext';
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { Landmark, Briefcase, Plus, Trash2, Coins, ChevronRight, X, Tag, TrendingUp, Wallet, Gift, HelpCircle, DollarSign } from 'lucide-react-native';
+import { Landmark, Briefcase, Plus, Trash2, Coins, ChevronRight, X, Tag, TrendingUp, Wallet, Gift, HelpCircle, DollarSign, AlertCircle } from 'lucide-react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useThemeColor } from '@/hooks/use-theme-color';
@@ -21,7 +21,8 @@ import { IncomeDetailModal } from '@/components/income-detail-modal';
 import { IncomeModal } from '@/components/income-modal';
 import { GradientBackground } from '@/components/gradient-background';
 import { Card } from '@/components/ui/card';
-import { incomeService, Income } from '@/services/income.service';
+import { NotFound } from '@/components/ui/not-found';
+import { incomeService, Income, IncomeDeletionStrategy } from '@/services/income.service';
 import { IncomeSourceType, Period, IncomeSourceTypeLabels, PeriodLabels } from '@/constants';
 import {SetIncomeRequest} from "@/services/onboarding.service";
 
@@ -74,29 +75,41 @@ export default function IncomesScreen() {
     setDetailModalVisible(true);
   };
 
-  const handleDeleteIncome = (id: string) => {
+  const handleDeleteIncome = (id: string, name?: string) => {
     Alert.alert(
       'Delete Income',
-      'Are you sure you want to delete this income source?',
+      `How would you like to delete "${name || 'this income source'}"?`,
       [
         { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Delete', 
+          text: 'Delete Income Only', 
           style: 'destructive',
-          onPress: async () => {
-            try {
-              setLoading(true);
-              await incomeService.deleteIncome(id);
-              setIncomes(incomes.filter(inc => inc.id !== id));
-            } catch (error: any) {
-              handleError(error, 'Delete Income Error');
-            } finally {
-              setLoading(false);
-            }
-          }
+          onPress: () => performDeleteIncome(id, 'ONLY_INCOME')
+        },
+        { 
+          text: 'Delete Current Month History', 
+          style: 'destructive',
+          onPress: () => performDeleteIncome(id, 'INCOME_AND_CURRENT_MONTH_TRANSACTIONS')
+        },
+        { 
+          text: 'Delete Everything (Permanent)', 
+          style: 'destructive',
+          onPress: () => performDeleteIncome(id, 'INCOME_AND_ALL_TRANSACTIONS')
         }
       ]
     );
+  };
+
+  const performDeleteIncome = async (id: string, strategy: IncomeDeletionStrategy) => {
+    try {
+      setLoading(true);
+      await incomeService.deleteIncome(id, strategy);
+      await fetchIncomes();
+    } catch (error: any) {
+      handleError(error, 'Delete Income Error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const getIncomeTheme = (type: IncomeSourceType) => {
@@ -168,7 +181,7 @@ export default function IncomesScreen() {
               </ThemedText>
             </View>
           </View>
-          <TouchableOpacity onPress={() => handleDeleteIncome(item.id)} style={[styles.deleteButton, { backgroundColor: 'rgba(255, 255, 255, 0.15)' }]}>
+          <TouchableOpacity onPress={() => handleDeleteIncome(item.id, item.name)} style={[styles.deleteButton, { backgroundColor: 'rgba(255, 255, 255, 0.15)' }]}>
             <Trash2 size={18} color={'#FFFFFF'} style={{ opacity: 0.8 }} />
           </TouchableOpacity>
         </View>
@@ -215,9 +228,16 @@ export default function IncomesScreen() {
               ) : incomes.length > 0 ? (
                 incomes.map((item) => renderIncomeItem(item))
               ) : (
-                <View style={styles.emptyState}>
-                  <ThemedText style={{ color: textSecondaryColor }}>No incomes added yet.</ThemedText>
-                </View>
+                <NotFound
+                  icon={<AlertCircle size={48} color={textSecondaryColor} />}
+                  title="No incomes added yet"
+                  description="Add your salary, investments, or other income sources to track your total earnings."
+                  actionTitle="Add Income"
+                  onAction={() => {
+                    setSelectedIncome(null);
+                    setModalVisible(true);
+                  }}
+                />
               )}
             </View>
           </ScrollView>

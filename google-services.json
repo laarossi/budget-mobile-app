@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "562912299246",
+    "project_id": "spending-tracker-272bc",
+    "storage_bucket": "spending-tracker-272bc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:562912299246:android:d687f390eae4e1e60f8bff",
+        "android_client_info": {
+          "package_name": "com.yousseflaarossi.myapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdw6MAUntFlnIPwqTo6JG4S4Cb5B-HOn4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

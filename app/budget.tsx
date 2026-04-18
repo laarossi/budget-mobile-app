@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { StyleSheet, SafeAreaView, TouchableOpacity, ScrollView, View, Dimensions, ActivityIndicator, Alert } from 'react-native';
+import { StyleSheet, TouchableOpacity, ScrollView, View, Dimensions, ActivityIndicator, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useNavigation, useLocalSearchParams } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { ChevronLeft, Plus, Filter, MoreHorizontal, Edit2, AlertCircle } from 'lucide-react-native';
@@ -198,7 +199,7 @@ export default function BudgetScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
         <GradientBackground />
         <AddMenu 
           visible={menuVisible}
@@ -302,7 +303,7 @@ export default function BudgetScreen() {
             />
           )}
         </ScrollView>
-      </SafeAreaView>
+      </View>
     </ThemedView>
   );
 }

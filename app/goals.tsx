@@ -32,6 +32,7 @@ import { ThemedView } from '@/components/themed-view';
 import { savingGoalService, SavingGoalResponse } from '@/services/saving-goal.service';
 import { SavingGoalModal } from '@/components/saving-goal-modal';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { NotFound } from '@/components/ui/not-found';
 import { Fonts } from "@/constants/theme";
 import { useError } from '@/context/ErrorContext';
 import { GradientBackground } from '@/components/gradient-background';
@@ -189,21 +190,13 @@ export default function GoalsScreen() {
         </View>
 
         {goals.length === 0 ? (
-          <View style={styles.emptyState}>
-            <View style={[styles.emptyIconContainer, { backgroundColor: tintColor + '10' }]}>
-              <Target size={48} color={tintColor} />
-            </View>
-            <ThemedText style={styles.emptyTitle}>No goals yet</ThemedText>
-            <ThemedText type="secondary" style={styles.emptyText}>
-              Start saving for your future by creating your first goal.
-            </ThemedText>
-            <TouchableOpacity 
-              style={[styles.emptyButton, { borderColor: tintColor }]}
-              onPress={() => setAdding(true)}
-            >
-              <ThemedText style={{ color: tintColor, fontWeight: '600' }}>Create First Goal</ThemedText>
-            </TouchableOpacity>
-          </View>
+          <NotFound
+            icon={<Target size={48} color={tintColor} />}
+            title="No goals yet"
+            description="Start saving for your future by creating your first goal."
+            actionTitle="Create First Goal"
+            onAction={() => setAdding(true)}
+          />
         ) : (
           goals.map(renderGoalCard)
         )}

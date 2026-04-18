@@ -12,6 +12,7 @@ export interface Budget {
   month: number;
   year: number;
   status: Status;
+  deleted: boolean;
   notes?: string;
   createdAt: string;
   updatedAt: string;
@@ -24,9 +25,19 @@ export interface BudgetMetadataResponse {
   period: Period;
   limitAmount: number;
   status: Status;
+  deleted: boolean;
   notes?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export type BudgetDeletionStrategy = 
+  | 'ONLY_BUDGET' 
+  | 'BUDGET_AND_CURRENT_MONTH_TRANSACTIONS' 
+  | 'BUDGET_AND_ALL_TRANSACTIONS';
+
+export interface BudgetDeletionRequest {
+  strategy: BudgetDeletionStrategy;
 }
 
 export interface CreateBudgetRequest {
@@ -64,8 +75,8 @@ export const budgetService = {
   updateBudget: (id: string, data: UpdateBudgetRequest) => 
     api.put<Budget>(`/budgets/${id}`, data),
   
-  deleteBudget: (id: string, deleteRelatedTransactions: boolean = false) => 
-    api.delete<{ message: string }>(`/budgets/${id}?deleteRelatedTransactions=${deleteRelatedTransactions}`),
+  deleteBudget: (id: string, strategy?: BudgetDeletionStrategy) => 
+    api.delete<{ message: string }>(`/budgets/${id}`, strategy ? { strategy } : undefined),
   
   getBudgetTransactions: (id: string, month?: number, year?: number) => {
     const params = new URLSearchParams();

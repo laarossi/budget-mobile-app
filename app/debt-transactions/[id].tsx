@@ -5,9 +5,9 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   FlatList,
-  SafeAreaView,
   Dimensions
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, useNavigation } from 'expo-router';
 import {
   CreditCard,
@@ -31,6 +31,7 @@ import { ThemedView } from '@/components/themed-view';
 import { debtService, DebtResponse } from '@/services/debt.service';
 import { bankAccountService, BankAccountResponse } from '@/services/bank-account.service';
 import { transactionService, TransactionResponse } from '@/services/transaction.service';
+import { recurringExpenseService, RecurringExpenseResponse } from '@/services/recurring-expense.service';
 import { MonthSelector } from '@/components/month-selector';
 import { usePeriod } from '@/context/PeriodContext';
 import { useError } from '@/context/ErrorContext';
@@ -60,6 +61,7 @@ export default function DebtTransactionsScreen() {
   const [debt, setDebt] = useState<DebtResponse | null>(null);
   const [transactions, setTransactions] = useState<TransactionResponse[]>([]);
   const [bankAccounts, setBankAccounts] = useState<BankAccountResponse[]>([]);
+  const [recurringExpenses, setRecurringExpenses] = useState<RecurringExpenseResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTransaction, setSelectedTransaction] = useState<TransactionResponse | null>(null);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
@@ -82,16 +84,18 @@ export default function DebtTransactionsScreen() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [debtsRes, transRes, accountsRes] = await Promise.all([
+      const [debtsRes, transRes, accountsRes, recurringRes] = await Promise.all([
         debtService.getDebts(currentMonth, currentYear),
         debtService.getDebtTransactions(id as string, currentMonth, currentYear),
-        bankAccountService.getAccounts()
+        bankAccountService.getAccounts(),
+        recurringExpenseService.getAll()
       ]);
 
       const currentDebt = debtsRes.data.find(d => d.id === id);
       setDebt(currentDebt || null);
       setTransactions(transRes.data);
       setBankAccounts(accountsRes.data);
+      setRecurringExpenses(recurringRes.data);
 
       if (currentDebt) {
         navigation.setOptions({
@@ -114,6 +118,12 @@ export default function DebtTransactionsScreen() {
     if (!accountId) return 'Manual Entry';
     const account = bankAccounts.find(a => a.id === accountId);
     return account ? account.name : 'Unknown Account';
+  };
+
+  const getRecurringExpenseName = (recurringId?: string) => {
+    if (!recurringId) return undefined;
+    const expense = recurringExpenses.find(e => e.id === recurringId);
+    return expense ? expense.name : undefined;
   };
 
   const formatDate = (dateString: string) => {
@@ -141,33 +151,38 @@ export default function DebtTransactionsScreen() {
     }
   };
 
-  const renderTransactionItem = ({ item }: { item: TransactionResponse }) => (
-    <TouchableOpacity
-      style={[styles.transactionItem, { borderBottomColor: borderColor }]}
-      onPress={() => {
-        setSelectedTransaction(item);
-        setIsDetailModalVisible(true);
-      }}
-    >
-      <View style={[styles.iconContainer, { backgroundColor: item.direction === TransactionDirection.INFLOW ? successColor + '20' : expenseColor + '20' }]}>
-        {item.direction === TransactionDirection.INFLOW ? (
-          <ArrowDownRight size={20} color={successColor} />
-        ) : (
-          <ArrowUpRight size={20} color={expenseColor} />
-        )}
-      </View>
-      <View style={styles.transactionInfo}>
-        <ThemedText style={styles.merchantText} numberOfLines={1}>{item.merchant}</ThemedText>
-        <ThemedText type="secondary" style={styles.accountText}>{getAccountName(item.bankAccountId)}</ThemedText>
-      </View>
-      <View style={styles.amountContainer}>
-        <ThemedText style={[styles.amountText, { color: item.direction === TransactionDirection.INFLOW ? successColor : expenseColor }]}>
-          {item.direction === TransactionDirection.INFLOW ? '+' : '-'}${item.amount.toLocaleString()}
-        </ThemedText>
-        <ThemedText type="secondary" style={styles.dateText}>{formatDate(item.date)}</ThemedText>
-      </View>
-    </TouchableOpacity>
-  );
+  const renderTransactionItem = ({ item }: { item: TransactionResponse }) => {
+    const recurringExpenseName = getRecurringExpenseName(item.recurringExpenseId);
+    const displayName = item.merchant || (item.isRecurring && recurringExpenseName) || (debt?.lender || 'Debt Payment');
+
+    return (
+      <TouchableOpacity
+        style={[styles.transactionItem, { borderBottomColor: borderColor }]}
+        onPress={() => {
+          setSelectedTransaction(item);
+          setIsDetailModalVisible(true);
+        }}
+      >
+        <View style={[styles.iconContainer, { backgroundColor: item.direction === TransactionDirection.INFLOW ? successColor + '20' : expenseColor + '20' }]}>
+          {item.direction === TransactionDirection.INFLOW ? (
+            <ArrowDownRight size={20} color={successColor} />
+          ) : (
+            <ArrowUpRight size={20} color={expenseColor} />
+          )}
+        </View>
+        <View style={styles.transactionInfo}>
+          <ThemedText style={styles.merchantText} numberOfLines={1}>{displayName}</ThemedText>
+          <ThemedText type="secondary" style={styles.accountText}>{getAccountName(item.bankAccountId)}</ThemedText>
+        </View>
+        <View style={styles.amountContainer}>
+          <ThemedText style={[styles.amountText, { color: item.direction === TransactionDirection.INFLOW ? successColor : expenseColor }]}>
+            {item.direction === TransactionDirection.INFLOW ? '+' : '-'}${item.amount.toLocaleString()}
+          </ThemedText>
+          <ThemedText type="secondary" style={styles.dateText}>{formatDate(item.date)}</ThemedText>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   if (loading && !debt) {
     return (
@@ -187,7 +202,7 @@ export default function DebtTransactionsScreen() {
 
   return (
     <ThemedView style={[styles.container, { backgroundColor }]}>
-      <SafeAreaView style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
         <MonthSelector 
           month={currentMonth} 
           year={currentYear} 
@@ -259,7 +274,7 @@ export default function DebtTransactionsScreen() {
           refreshing={loading}
           onRefresh={fetchData}
         />
-      </SafeAreaView>
+      </View>
 
       {selectedTransaction && (
         <TransactionDetailModal
@@ -273,6 +288,7 @@ export default function DebtTransactionsScreen() {
           onSuccess={fetchData}
           getAccountName={getAccountName}
           debts={debt ? [debt] : []}
+          recurringExpenseName={selectedTransaction ? getRecurringExpenseName(selectedTransaction.recurringExpenseId) : undefined}
         />
       )}
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, View, TextInput, TouchableOpacity, FlatList, KeyboardAvoidingView, Platform, ActivityIndicator, Alert } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/context/AuthContext';
 import { Fonts, Colors } from '@/constants/theme';
 import { ThemedText } from '@/components/themed-text';
@@ -8,27 +8,19 @@ import { ThemedView } from '@/components/themed-view';
 import { GradientBackground } from '@/components/gradient-background';
 import { aiService } from '@/services/ai.service';
 import { AiMessage } from '@/services/api-types';
-import {Send, Bot, User, RefreshCcw, Plus, ArrowRight, Check, X, Sparkles, Cpu, Zap, ShieldCheck} from 'lucide-react-native';
+import {Send, Bot, User, RefreshCcw, Plus, ArrowRight, Sparkles, Cpu, Zap} from 'lucide-react-native';
 import Markdown from 'react-native-markdown-display';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import * as Animated from 'react-native-reanimated';
 import { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, withSequence } from 'react-native-reanimated';
 
 // Special role to distinguish tool-use processing bubbles from real messages
-type MessageRole = 'user' | 'assistant' | 'tool_processing' | 'confirmation';
-
-export interface ConfirmActionPayload {
-  entityType: string;
-  action: 'CREATE' | 'UPDATE' | 'DELETE';
-  fields: Record<string, any>;
-  metadata?: Record<string, any>;
-}
+type MessageRole = 'user' | 'assistant' | 'tool_processing';
 
 // @ts-ignore
 interface ChatMessage extends AiMessage {
   role: MessageRole;
   isProcessing?: boolean; // true while tool is running
-  confirmations?: ConfirmActionPayload[];
 }
 
 const LoadingDots = ({ color }: { color: string }) => {
@@ -141,79 +133,6 @@ const ProcessingBubble = ({ color, content }: { color: string; content?: string 
     </View>
 );
 
-const ConfirmationBlock = ({ 
-  confirmations, 
-  onConfirm, 
-  onReject,
-  tintColor,
-  borderColor,
-  textColor,
-  secondaryTextColor
-}: { 
-  confirmations: ConfirmActionPayload[]; 
-  onConfirm: () => void;
-  onReject: () => void;
-  tintColor: string;
-  borderColor: string;
-  textColor: string;
-  secondaryTextColor: string;
-}) => {
-  return (
-    <View style={styles.confirmationBlock}>
-      {confirmations.map((conf, index) => (
-        <React.Fragment key={index}>
-          <View style={styles.confirmationItem}>
-            <View style={styles.confirmationHeader}>
-              <ThemedText style={styles.confirmationAction}>
-                {conf.action} {conf.entityType}
-              </ThemedText>
-              {conf.metadata?.accountName && (
-                <ThemedText style={[styles.confirmationMetadata, { color: secondaryTextColor }]}>
-                  {conf.metadata.accountName}
-                </ThemedText>
-              )}
-            </View>
-            
-            <View style={styles.confirmationFields}>
-              {Object.entries(conf.fields).map(([key, value]) => (
-                <View key={key} style={styles.confirmationField}>
-                  <ThemedText style={[styles.fieldLabel, { color: secondaryTextColor }]}>
-                    {key}:
-                  </ThemedText>
-                  <ThemedText style={styles.fieldValue}>
-                    {typeof value === 'object' ? JSON.stringify(value) : String(value)}
-                  </ThemedText>
-                </View>
-              ))}
-            </View>
-          </View>
-          {index < confirmations.length - 1 && (
-            <View style={[styles.separator, { backgroundColor: borderColor }]} />
-          )}
-        </React.Fragment>
-      ))}
-      
-      <View style={styles.confirmationButtons}>
-        <TouchableOpacity 
-          style={[styles.confirmButton, { backgroundColor: '#27AE60' }]} 
-          onPress={onConfirm}
-        >
-          <Check size={18} color="#fff" />
-          <ThemedText style={styles.buttonText}>Approve</ThemedText>
-        </TouchableOpacity>
-        
-        <TouchableOpacity 
-          style={[styles.rejectButton, { borderColor: '#EB5757', borderWidth: 1 }]} 
-          onPress={onReject}
-        >
-          <X size={18} color="#EB5757" />
-          <ThemedText style={[styles.buttonText, { color: '#EB5757' }]}>Reject</ThemedText>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-};
-
 export default function AiAdvisorScreen() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState('');
@@ -316,20 +235,6 @@ export default function AiAdvisorScreen() {
 
   const handlePromptPress = (prompt: string) => {
     setInputText(prompt);
-  };
-
-  const handleConfirmAction = (confirm: boolean, msgId: string) => {
-    // Remove the confirmation message from UI after action is taken
-    // OR we can keep it but disable buttons. 
-    // The requirement says "when click send either approve or reject in the chat"
-    // so I will send a message.
-    const action = confirm ? 'approve' : 'reject';
-    handleSend(action);
-    
-    // Disable the buttons by clearing the confirmations for this message
-    setMessages(prev => prev.map(m => 
-      m.id === msgId ? { ...m, confirmations: undefined } : m
-    ));
   };
 
   const handleSend = async (overrideText?: string | any) => {
@@ -473,27 +378,6 @@ export default function AiAdvisorScreen() {
               accumulatedContent = '';
               setCurrentAssistantMessageId(null); // Clear last assistant ID so it doesn't show loading dots
 
-            } else if (type === 'confirmation') {
-              // === Handle confirmation request ===
-              // Remove any existing processing bubble
-              if (processingBubbleIdRef.current) {
-                setMessages(prev => prev.filter(m => m.id !== processingBubbleIdRef.current));
-                processingBubbleIdRef.current = null;
-              }
-
-              const confirmationId = generateId();
-              setMessages(prev => [...prev, {
-                id: confirmationId,
-                role: 'confirmation',
-                content: 'Please confirm these actions:',
-                createdAt: new Date().toISOString(),
-                confirmations: data as ConfirmActionPayload[],
-              }]);
-              // Reset so next new_message_bubble starts a fresh AI bubble
-              currentAiResponseId = '';
-              accumulatedContent = '';
-              setCurrentAssistantMessageId(null);
-
             } else if (type === 'error') {
               console.error('SSE Error:', data);
               
@@ -570,11 +454,10 @@ export default function AiAdvisorScreen() {
   };
 
   const renderMessage = ({ item }: { item: ChatMessage }) => {
-    const isAi = item.role === 'assistant' || item.role === 'tool_processing' || item.role === 'confirmation';
+    const isAi = item.role === 'assistant' || item.role === 'tool_processing';
     const isLastAssistant = item.id === currentAssistantMessageId;
     const isEmptyAssistant = item.role === 'assistant' && item.content.trim() === '';
     const isToolProcessing = item.role === 'tool_processing';
-    const isConfirmation = item.role === 'confirmation';
     
     // An assistant bubble shows dots ONLY if it's the latest assistant bubble, 
     // it's empty, we're typing, AND we are NOT currently in a tool processing state.
@@ -601,27 +484,6 @@ export default function AiAdvisorScreen() {
             {isToolProcessing ? (
                 // Tool processing bubble — animated loading + label
                 <ProcessingBubble color={secondaryTextColor} content={item.content} />
-            ) : isConfirmation ? (
-                <View>
-                  <View style={styles.aiMessageHeader}>
-                    <ShieldCheck size={14} color={tintColor} />
-                    <ThemedText style={[styles.aiMessageLabel, { color: tintColor }]}>SECURITY VERIFICATION</ThemedText>
-                  </View>
-                  <ThemedText style={[styles.confirmationTitle, { color: textColor }]}>
-                    {item.content}
-                  </ThemedText>
-                  {item.confirmations && (
-                    <ConfirmationBlock 
-                      confirmations={item.confirmations}
-                      onConfirm={() => handleConfirmAction(true, item.id)}
-                      onReject={() => handleConfirmAction(false, item.id)}
-                      tintColor={tintColor}
-                      borderColor={borderColor}
-                      textColor={textColor}
-                      secondaryTextColor={secondaryTextColor}
-                    />
-                  )}
-                </View>
             ) : isEmptyLoading ? (
                 // Empty assistant bubble waiting for first chunk
                 <View style={styles.loadingDotsContainer}>
@@ -646,7 +508,7 @@ export default function AiAdvisorScreen() {
   };
 
   return (
-      <ThemedView style={styles.container}>
+      <View style={styles.container}>
         <GradientBackground />
         <Scanline />
         <KeyboardAvoidingView
@@ -741,7 +603,7 @@ export default function AiAdvisorScreen() {
               </TouchableOpacity>
             </View>
           </KeyboardAvoidingView>
-      </ThemedView>
+      </View>
   );
 }
 
@@ -891,83 +753,6 @@ const styles = StyleSheet.create({
   quickActionText: {
     fontSize: 14,
     fontWeight: '600',
-  },
-  confirmationBlock: {
-    marginTop: 10,
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  confirmationItem: {
-    paddingVertical: 10,
-  },
-  confirmationHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  confirmationAction: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#27AE60',
-  },
-  confirmationMetadata: {
-    fontSize: 12,
-    fontStyle: 'italic',
-  },
-  confirmationFields: {
-    gap: 4,
-  },
-  confirmationField: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  fieldLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    width: 80,
-  },
-  fieldValue: {
-    fontSize: 13,
-    flex: 1,
-  },
-  separator: {
-    height: 1,
-    width: '100%',
-    marginVertical: 4,
-  },
-  confirmationButtons: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 15,
-  },
-  confirmButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  rejectButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  confirmationTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    marginBottom: 5,
   },
   promptsContainer: {
     width: '100%',

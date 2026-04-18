@@ -1,4 +1,4 @@
-import { api } from './api';
+import { api, setOnLogout } from './api';
 import { AiConversation } from './api-types';
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
@@ -79,9 +79,10 @@ export const aiService = {
               // Same check for named error events
               try {
                 const errorData = typeof parsed.content === 'string' ? JSON.parse(parsed.content) : parsed.content;
-                if (errorData.code === 'UNAUTHORIZED' || errorData.status === 401) {
-                  globalShowError('Session Expired', 'You need to authenticate again.', 'AUTHENTICATION_REQUIRED');
-                }
+                  if (errorData.code === 'UNAUTHORIZED' || errorData.status === 401) {
+                    // Re-use logic for consistency
+                    api.getOnLogout()?.();
+                  }
               } catch (e) {}
             }
             // The new structure has { type: "string", content: "any" }
@@ -107,7 +108,6 @@ export const aiService = {
       es.addEventListener('error', handleEvent);
       es.addEventListener('done', handleEvent);
       es.addEventListener('completion', handleEvent);
-      es.addEventListener('confirmation', handleEvent);
 
       es.addEventListener('error', (event) => {
         if (event.type === 'error') {
@@ -118,8 +118,8 @@ export const aiService = {
             const errorData = JSON.parse(errorMessage);
             if (errorData.code === 'UNAUTHORIZED' || errorData.status === 401) {
               console.warn('[AI Stream] Unauthorized error detected in SSE');
-              // Trigger global error handler for consistency with api.ts
-              globalShowError('Session Expired', 'You need to authenticate again.', 'AUTHENTICATION_REQUIRED');
+              // Trigger global logout for consistency with api.ts
+              api.getOnLogout()?.();
             }
           } catch (e) {
             // Not JSON, continue with raw message

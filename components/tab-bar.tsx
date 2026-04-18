@@ -125,7 +125,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 const styles = StyleSheet.create({
     outerContainer: {
         position: 'absolute',
-        bottom: 30, // Space from the bottom of the screen
+        bottom: 10, // Space from the bottom of the screen
         alignSelf: 'center',
         paddingHorizontal: 20,
         borderRadius: 35,

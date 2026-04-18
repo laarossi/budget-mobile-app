@@ -16,6 +16,7 @@ interface TransactionItemProps {
   budgetName?: string;
   debtName?: string;
   savingGoalName?: string;
+  recurringExpenseName?: string;
   isOdd?: boolean;
 }
 
@@ -28,6 +29,7 @@ export function TransactionItem({
   budgetName,
   debtName,
   savingGoalName,
+  recurringExpenseName,
   isOdd 
 }: TransactionItemProps) {
   const tintColor = useThemeColor({}, 'tint');
@@ -64,6 +66,8 @@ export function TransactionItem({
 
   const { day, month } = getDateParts(transaction.date);
 
+  const displayName = transaction.merchant || (transaction.isRecurring && recurringExpenseName) || budgetName || savingGoalName || incomeName || debtName || 'Transaction';
+
   return (
     <TouchableOpacity 
       style={[styles.transactionItem, { backgroundColor, borderBottomColor: borderColor }]} 
@@ -77,11 +81,11 @@ export function TransactionItem({
       </View>
       <View style={styles.leftSection}>
         <View style={styles.iconContainer}>
-          {getIcon(transaction.merchant)}
+          {getIcon(transaction.merchant || displayName)}
         </View>
         <View style={styles.info}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <ThemedText numberOfLines={1} ellipsizeMode="tail" style={styles.name}>{transaction.merchant || 'Transaction'}</ThemedText>
+            <ThemedText numberOfLines={1} ellipsizeMode="tail" style={styles.name}>{displayName}</ThemedText>
             {transaction.isRecurring && (
               <Repeat size={12} color={secondaryTextColor} />
             )}
@@ -108,6 +112,9 @@ export function TransactionItem({
             )}
             {savingGoalName && (
               <ThemedText type="secondary" style={styles.category}>Saving: {savingGoalName}</ThemedText>
+            )}
+            {transaction.isRecurring && recurringExpenseName && recurringExpenseName !== displayName && (
+              <ThemedText type="secondary" style={styles.category}>Recurring: {recurringExpenseName}</ThemedText>
             )}
           </View>
         </View>

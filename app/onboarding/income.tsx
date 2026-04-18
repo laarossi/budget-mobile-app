@@ -4,13 +4,13 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Landmark, ArrowRight, Briefcase, Tag, Coins, Wallet, Calendar } from 'lucide-react-native';
 import { ThemedText } from '@/components/themed-text';
@@ -66,6 +66,7 @@ export default function IncomeScreen() {
   const router = useRouter();
   const { updateOnboardingStatus } = useAuth();
   const { showError, handleError } = useError();
+  const insets = useSafeAreaInsets();
 
   const backgroundColor = '#FFFFFF';
   const surfaceColor = useThemeColor({}, 'surface');
@@ -182,7 +183,7 @@ export default function IncomeScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
+    <View style={[styles.container, { backgroundColor, paddingTop: insets.top }]}>
       <OnboardingHeader 
         currentStep={3}
         totalSteps={4}

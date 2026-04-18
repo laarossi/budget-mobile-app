@@ -13,6 +13,8 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
 
@@ -40,17 +42,23 @@ export async function registerForPushNotificationsAsync() {
       return;
     }
     
-    // In Expo Go, we should use getExpoPushTokenAsync, but for production FCM, 
-    // we need getDevicePushTokenAsync or getExpoPushTokenAsync with projectId.
-    // The requirement mentions FCM token, so we'll use getDevicePushTokenAsync 
-    // for Android and getDevicePushTokenAsync for iOS if it's FCM.
-    // However, expo-notifications works best with getExpoPushTokenAsync in many cases.
-    // Given the requirement "FCM token", we use getDevicePushTokenAsync for native FCM tokens.
+    // For FCM tokens in production, use getExpoPushTokenAsync with the projectId.
+    // This allows Expo to manage the native tokens and avoids the "FirebaseApp not initialized" error.
     try {
-      token = (await Notifications.getDevicePushTokenAsync()).data;
-      console.log('Native FCM/APNs token:', token);
+      const projectId =
+        Constants?.expoConfig?.extra?.eas?.projectId ??
+        Constants?.easConfig?.projectId;
+      
+      if (!projectId) {
+        console.warn('EAS Project ID not found in app.json. Expo Push Tokens might not work.');
+      }
+
+      token = (await Notifications.getExpoPushTokenAsync({
+        projectId,
+      })).data;
+      console.log('Expo Push Token:', token);
     } catch (e) {
-      console.error('Error getting device push token:', e);
+      console.error('Error getting Expo push token:', e);
     }
   } else {
     console.log('Must use physical device for Push Notifications');
@@ -103,4 +111,23 @@ export function listenToTokenRefresh(isAuthenticated: boolean) {
   });
 
   return () => subscription.remove();
+}
+
+export function setupNotificationListeners() {
+  const foregroundSubscription = Notifications.addNotificationReceivedListener(notification => {
+    console.log('Notification received in foreground:', notification);
+    // You can handle foreground notifications here if needed, 
+    // though the setNotificationHandler already determines if an alert is shown.
+  });
+
+  const backgroundSubscription = Notifications.addNotificationResponseReceivedListener(response => {
+    console.log('Notification response received (background/killed):', response);
+    // You can navigate to a specific screen here based on notification data
+    // Example: const { screen } = response.notification.request.content.data;
+  });
+
+  return () => {
+    foregroundSubscription.remove();
+    backgroundSubscription.remove();
+  };
 }
