@@ -1,12 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, Pressable, Platform, Dimensions, Text, TouchableOpacity } from 'react-native';
-import Animated, { 
-    useSharedValue, 
-    withRepeat, 
-    withTiming, 
-    useAnimatedStyle,
-    Easing 
-} from 'react-native-reanimated';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Home, Search, User, Settings, LayoutDashboard, Landmark, Plus, History, BarChart2, Bot, X } from 'lucide-react-native';
 import { Colors } from '@/constants/theme';
@@ -19,25 +12,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const activeColor = Colors[theme].tint;
     const inactiveColor = Colors[theme].icon;
     const backgroundColor = theme === 'light' ? '#FFFFFF' : '#000000';
-    const translateY = useSharedValue(0);
     const [showBubble, setShowBubble] = useState(true);
-
-    useEffect(() => {
-        translateY.value = withRepeat(
-            withTiming(-6, { 
-                duration: 1500, 
-                easing: Easing.inOut(Easing.quad) 
-            }),
-            -1,
-            true
-        );
-    }, []);
-
-    const animatedStyle = useAnimatedStyle(() => {
-        return {
-            transform: [{ translateY: translateY.value }],
-        };
-    });
 
     const focusedRoute = state.routes[state.index];
     const focusedOptions = descriptors[focusedRoute.key].options;
@@ -58,6 +33,15 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
         analysis: (props: any) => <BarChart2 {...props} />,
         settings: (props: any) => <Settings {...props} />,
         profile: (props: any) => <User {...props} />,
+    };
+
+    const labels: Record<string, string> = {
+        index: 'Home',
+        history: 'History',
+        analysis: 'Analysis',
+        add: 'Add',
+        settings: 'Settings',
+        profile: 'Profile',
     };
 
     return (
@@ -83,7 +67,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                         return (
                             <View key={route.name} style={{ alignItems: 'center' }}>
                                 {isAiAdvisor && showBubble && (
-                                    <Animated.View style={[styles.bubbleContainer, animatedStyle]}>
+                                    <View style={styles.bubbleContainer}>
                                         <View style={[styles.bubble, { backgroundColor: activeColor }]}>
                                             <Text style={styles.bubbleText}>Hey, I&#39;m here to help</Text>
                                             <TouchableOpacity 
@@ -94,7 +78,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                                             </TouchableOpacity>
                                         </View>
                                         <View style={[styles.bubbleArrow, { borderTopColor: activeColor }]} />
-                                    </Animated.View>
+                                    </View>
                                 )}
                                 <Pressable
                                     onPress={onPress}
@@ -106,13 +90,22 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                                         ]
                                     ]}
                                 >
-                                    <Animated.View style={isAiAdvisor ? animatedStyle : null}>
+                                    <View>
                                         {icons[route.name as keyof typeof icons]?.({
-                                            size: isAiAdvisor ? 26 : 24,
+                                            size: 24,
+                                            top: isAiAdvisor ? -2 : undefined,
                                             color: isAiAdvisor ? '#FFFFFF' : (isFocused ? activeColor : inactiveColor),
                                             strokeWidth: (isFocused || isAiAdvisor) ? 2.5 : 2,
                                         })}
-                                    </Animated.View>
+                                    </View>
+                                    {!isAiAdvisor && labels[route.name] && (
+                                        <Text style={[
+                                            styles.labelText, 
+                                            { color: isFocused ? activeColor : inactiveColor }
+                                        ]}>
+                                            {labels[route.name]}
+                                        </Text>
+                                    )}
                                 </Pressable>
                             </View>
                         );
@@ -145,32 +138,34 @@ const styles = StyleSheet.create({
         borderRadius: 35,
     },
     tabButton: {
-        padding: 10,
+        paddingVertical: 10,
+        paddingHorizontal: 5,
         alignItems: 'center',
         justifyContent: 'center',
+        minWidth: 50,
+    },
+    labelText: {
+        fontSize: 10,
+        marginTop: 2,
+        fontWeight: '500',
     },
     aiAdvisorButton: {
-        width: 50,
-        height: 50,
-        borderRadius: 25,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 5,
-        elevation: 5,
+        width: 44,
+        height: 48,
+        borderRadius: 20,
     },
     bubbleContainer: {
         position: 'absolute',
-        top: -35,
+        top: -45,
         alignItems: 'center',
-        width: 120,
+        width: 150,
     },
     bubble: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingLeft: 10,
         paddingRight: 6,
-        paddingVertical: 5,
+        paddingVertical: 10,
         borderRadius: 12,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },

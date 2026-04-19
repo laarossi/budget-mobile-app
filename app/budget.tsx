@@ -292,7 +292,7 @@ export default function BudgetScreen() {
             uiCategories.map(renderCategory)
           ) : (
             <NotFound
-              icon={<AlertCircle size={48} color={secondaryTextColor} />}
+              icon={<AlertCircle size={48} color={useThemeColor({}, 'textSecondary')} />}
               title={isCurrentPeriod ? "No budget was set for today month and year" : "No budget was set for this period"}
               description={isCurrentPeriod ? "Create a budget to start tracking your spending and stay on top of your finances." : "You don't have any budgets configured for this specific month and year."}
               actionTitle={isCurrentPeriod ? "Create Budget" : undefined}

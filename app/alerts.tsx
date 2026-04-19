@@ -128,7 +128,7 @@ export default function AlertsScreen() {
         <NotFound
           title="No Alerts Set"
           description="You haven't created any alerts yet. Create one to stay on top of your budget and goals."
-          icon={<Bell size={48} color={secondaryTextColor} />}
+          icon={<Bell size={48} color={useThemeColor({}, 'textSecondary')} />}
           actionTitle="Create First Alert"
           onAction={() => setModalVisible(true)}
         />

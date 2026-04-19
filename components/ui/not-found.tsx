@@ -22,16 +22,16 @@ export function NotFound({
   onAction,
   style 
 }: NotFoundProps) {
-  const cardBg = useThemeColor({}, 'surface');
-  const borderColor = useThemeColor({}, 'border');
   const secondaryTextColor = useThemeColor({}, 'textSecondary');
 
   return (
-    <View style={[styles.container, { backgroundColor: cardBg, borderColor }, style]}>
-      {icon && <View style={styles.iconContainer}>{icon}</View>}
-      <ThemedText style={styles.title}>{title}</ThemedText>
+    <View style={[styles.container, style]}>
+      <View style={[styles.emptyIconContainer, { backgroundColor: 'rgba(0,0,0,0.05)' }]}>
+        {icon}
+      </View>
+      <ThemedText type="subtitle" style={styles.emptyTitle}>{title}</ThemedText>
       {description && (
-        <ThemedText style={[styles.description, { color: secondaryTextColor }]}>
+        <ThemedText type="secondary" style={styles.emptyText}>
           {description}
         </ThemedText>
       )}
@@ -49,30 +49,28 @@ export function NotFound({
 
 const styles = StyleSheet.create({
   container: {
-    padding: 32,
-    borderRadius: 24,
-    borderWidth: 1,
-    alignItems: 'center',
+    flex: 1,
     justifyContent: 'center',
-    marginVertical: 10,
+    alignItems: 'center',
+    padding: 40,
   },
-  iconContainer: {
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    fontFamily: Fonts.rounded,
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  description: {
-    fontSize: 14,
-    textAlign: 'center',
+  emptyIconContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 20,
-    lineHeight: 20,
+  },
+  emptyTitle: {
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  emptyText: {
+    textAlign: 'center',
+    fontSize: 16,
   },
   actionButton: {
-    marginTop: 4,
+    marginTop: 20,
   },
 });

@@ -27,6 +27,7 @@ import { bankAccountService, BankAccountResponse, AddBankAccountRequest } from '
 import { Fonts } from "@/constants/theme";
 import { useError } from '@/context/ErrorContext';
 import { GradientBackground } from '@/components/gradient-background';
+import { NotFound } from '@/components/ui/not-found';
 
 const accountTypeData = Object.entries(BankAccountTypeLabels).map(([value, label]) => ({
   label,
@@ -127,22 +128,35 @@ export default function AccountsScreen() {
   const handleDeleteAccount = (id: string) => {
     Alert.alert(
       'Delete Account',
-      'Are you sure you want to delete this bank account?',
+      'Are you sure you want to delete this bank account permanently?',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'Delete permanently',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              setLoading(true);
-              await bankAccountService.deleteAccount(id);
-              setAccounts(accounts.filter(acc => acc.id !== id));
-            } catch (error: any) {
-              handleError(error, 'Delete Account Error');
-            } finally {
-              setLoading(false);
-            }
+          onPress: () => {
+            Alert.alert(
+              'Confirm Permanent Deletion',
+              'Are you sure you want to delete this bank account and all its transaction history permanently? This action cannot be undone.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                { 
+                  text: 'Delete Everything', 
+                  style: 'destructive', 
+                  onPress: async () => {
+                    try {
+                      setLoading(true);
+                      await bankAccountService.deleteAccount(id);
+                      setAccounts(accounts.filter(acc => acc.id !== id));
+                    } catch (error: any) {
+                      handleError(error, 'Delete Account Error');
+                    } finally {
+                      setLoading(false);
+                    }
+                  }
+                }
+              ]
+            );
           }
         }
       ]
@@ -233,9 +247,12 @@ export default function AccountsScreen() {
                 </View>
               ))
             ) : (
-              <View style={styles.emptyState}>
-                <ThemedText style={{ color: textSecondaryColor }}>No bank accounts found.</ThemedText>
-              </View>
+              <NotFound
+                icon={<Landmark size={48} color={textSecondaryColor} />}
+                title="No accounts found"
+                description="Add a bank account to start tracking your finances."
+                style={{ marginTop: 20 }}
+              />
             )}
           </View>
         </ScrollView>

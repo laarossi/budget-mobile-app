@@ -33,6 +33,7 @@ import { TransactionModal } from '@/components/transaction-modal';
 import { SavingGoalModal } from '@/components/saving-goal-modal';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Fonts } from '@/constants/theme';
+import { NotFound } from '@/components/ui/not-found';
 
 const { width } = Dimensions.get('window');
 
@@ -247,10 +248,11 @@ export default function SavingGoalTransactionsScreen() {
           keyExtractor={item => item.id}
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <TrendingUp size={48} color={borderColor} />
-              <ThemedText type="secondary" style={styles.emptyText}>No transactions for this period</ThemedText>
-            </View>
+            <NotFound
+              icon={<TrendingUp size={48} color={useThemeColor({}, 'textSecondary')} />}
+              title="No transactions"
+              description="No transactions for this period"
+            />
           }
           refreshing={loading}
           onRefresh={fetchData}

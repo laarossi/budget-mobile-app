@@ -4,6 +4,8 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { deviceService } from '@/services/device.service';
+import { api } from './api';
+import { NotificationResponse } from './api-types';
 
 const FCM_TOKEN_KEY = 'fcm_token';
 
@@ -131,3 +133,14 @@ export function setupNotificationListeners() {
     backgroundSubscription.remove();
   };
 }
+
+export const notificationApiService = {
+  getNotifications: () =>
+    api.get<NotificationResponse[]>('/notifications'),
+
+  markAsRead: (id: string) =>
+    api.patch<void>(`/notifications/${id}/read`, {}),
+
+  markAllAsRead: () =>
+    api.post<void>('/notifications/read-all', {}),
+};

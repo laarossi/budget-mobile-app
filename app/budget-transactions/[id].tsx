@@ -205,7 +205,7 @@ export default function BudgetTransactionsScreen() {
 
           {transactions.length === 0 ? (
             <NotFound
-              icon={<AlertCircle size={48} color={secondaryTextColor} />}
+              icon={<AlertCircle size={48} color={useThemeColor({}, 'textSecondary')} />}
               title="No transactions found"
               description="There are no transactions recorded for this budget category in the selected period."
               style={{ marginTop: 20 }}

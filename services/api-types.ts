@@ -1,4 +1,5 @@
 export interface ApiResponse<T = any> {
+  message: string;
   data: T;                // The actual payload (e.g., User, AuthResponse, etc.)
   timestamp: string;      // ISO 8601 string (OffsetDateTime)
 }
@@ -86,4 +87,23 @@ export interface AiConversation {
   id: string;
   createdAt: string;
   messages: AiMessage[];
+}
+
+export interface NotificationResponse {
+  id: string;          // UUID
+  title: string;       // Notification title
+  message: string;     // Notification body text
+  type: NotificationType;
+  read: boolean;       // Read status
+  createdAt: string;   // ISO-8601 string
+}
+
+export enum NotificationType {
+  INFO = 'INFO',
+  WARNING = 'WARNING',
+  SUCCESS = 'SUCCESS',
+}
+
+export interface RegisterDeviceRequest {
+  fcmToken: string;    // The FCM token from Firebase
 }

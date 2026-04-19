@@ -97,25 +97,38 @@ export function AccountModal({ visible, onClose, onSuccess, account }: AccountMo
 
     Alert.alert(
       'Delete Account',
-      `Are you sure you want to delete "${account.name}"? This will also delete all associated transactions.`,
+      `Are you sure you want to delete "${account.name}" permanently? This will also delete all associated transactions.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Delete', 
+          text: 'Delete permanently', 
           style: 'destructive',
-          onPress: async () => {
-            setLoading(true);
-            const success = await wrapApiCall(
-              () => bankAccountService.deleteAccount(account.id),
-              'Delete Account Error',
-              'AccountModal'
+          onPress: () => {
+            Alert.alert(
+              'Confirm Permanent Deletion',
+              'This will also delete all associated transactions. This action cannot be undone.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                { 
+                  text: 'Delete Everything', 
+                  style: 'destructive', 
+                  onPress: async () => {
+                    setLoading(true);
+                    const success = await wrapApiCall(
+                      () => bankAccountService.deleteAccount(account.id),
+                      'Delete Account Error',
+                      'AccountModal'
+                    );
+                    setLoading(false);
+                    if (success) {
+                      onClose();
+                      // @ts-ignore - we need to signal deletion
+                      onSuccess(null as any);
+                    }
+                  }
+                }
+              ]
             );
-            setLoading(false);
-            if (success) {
-              onClose();
-              // @ts-ignore - we need to signal deletion
-              onSuccess(null as any);
-            }
           }
         }
       ]

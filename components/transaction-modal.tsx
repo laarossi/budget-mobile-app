@@ -218,25 +218,38 @@ export function TransactionModal({
 
     Alert.alert(
       'Delete Transaction',
-      'Are you sure you want to delete this transaction?',
+      'Are you sure you want to delete this transaction permanently?',
       [
         { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Delete', 
+          text: 'Delete permanently', 
           style: 'destructive',
-          onPress: async () => {
-            setSubmitting(true);
-            const result = await wrapApiCall(
-              transactionService.deleteTransaction(transaction.id),
-              'Delete Transaction Error',
-              'TransactionModal'
+          onPress: () => {
+            Alert.alert(
+              'Confirm Permanent Deletion',
+              'Are you sure you want to delete this transaction permanently? This action cannot be undone.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                { 
+                  text: 'Delete Transaction', 
+                  style: 'destructive', 
+                  onPress: async () => {
+                    setSubmitting(true);
+                    const result = await wrapApiCall(
+                      transactionService.deleteTransaction(transaction.id),
+                      'Delete Transaction Error',
+                      'TransactionModal'
+                    );
+                    setSubmitting(false);
+                    
+                    if (result) {
+                      onSuccess();
+                      onClose();
+                    }
+                  }
+                }
+              ]
             );
-            setSubmitting(false);
-            
-            if (result) {
-              onSuccess();
-              onClose();
-            }
           }
         }
       ]

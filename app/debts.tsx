@@ -102,19 +102,32 @@ export default function DebtsScreen() {
       [
         { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Delete Debt Only', 
-          style: 'destructive',
+          text: 'Delete Debt and Keep Transactions',
+          style: 'default',
           onPress: () => performDeleteDebt(id, 'ONLY_DEBT')
         },
         { 
-          text: 'Delete Current Month History', 
+          text: 'Delete Debt and Transactions of this month', 
           style: 'destructive',
           onPress: () => performDeleteDebt(id, 'DEBT_AND_CURRENT_MONTH_TRANSACTIONS')
         },
         { 
-          text: 'Delete Everything (Permanent)', 
+          text: 'Delete permanently', 
           style: 'destructive',
-          onPress: () => performDeleteDebt(id, 'DEBT_AND_ALL_TRANSACTIONS')
+          onPress: () => {
+            Alert.alert(
+              'Confirm Permanent Deletion',
+              'This will also delete all related transactions for all months. If you want to keep them, choose "Debt and Transactions of this month" instead.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                { 
+                  text: 'Delete Everything', 
+                  style: 'destructive', 
+                  onPress: () => performDeleteDebt(id, 'DEBT_AND_ALL_TRANSACTIONS') 
+                }
+              ]
+            );
+          }
         }
       ]
     );
@@ -187,7 +200,7 @@ export default function DebtsScreen() {
                 debts.map(item => renderDebtItem(item))
               ) : (
                 <NotFound
-                  icon={<AlertCircle size={48} color={tintColor} />}
+                  icon={<AlertCircle size={48} color={useThemeColor({}, 'textSecondary')} />}
                   title="No debts recorded"
                   description="Keep track of your loans and liabilities here to manage your repayments effectively."
                   actionTitle="Add Debt"

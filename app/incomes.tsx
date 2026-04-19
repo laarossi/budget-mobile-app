@@ -82,19 +82,32 @@ export default function IncomesScreen() {
       [
         { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Delete Income Only', 
-          style: 'destructive',
+          text: 'Delete Income and Keep Transactions',
+          style: 'default',
           onPress: () => performDeleteIncome(id, 'ONLY_INCOME')
         },
         { 
-          text: 'Delete Current Month History', 
+          text: 'Delete Income and Transactions of this month', 
           style: 'destructive',
           onPress: () => performDeleteIncome(id, 'INCOME_AND_CURRENT_MONTH_TRANSACTIONS')
         },
         { 
-          text: 'Delete Everything (Permanent)', 
+          text: 'Delete permanently', 
           style: 'destructive',
-          onPress: () => performDeleteIncome(id, 'INCOME_AND_ALL_TRANSACTIONS')
+          onPress: () => {
+            Alert.alert(
+              'Confirm Permanent Deletion',
+              'This will also delete all related transactions for all months. If you want to keep them, choose "Income and Transactions of this month" instead.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                { 
+                  text: 'Delete Everything', 
+                  style: 'destructive', 
+                  onPress: () => performDeleteIncome(id, 'INCOME_AND_ALL_TRANSACTIONS') 
+                }
+              ]
+            );
+          }
         }
       ]
     );

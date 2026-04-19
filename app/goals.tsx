@@ -191,7 +191,7 @@ export default function GoalsScreen() {
 
         {goals.length === 0 ? (
           <NotFound
-            icon={<Target size={48} color={tintColor} />}
+            icon={<Target size={48} color={useThemeColor({}, 'textSecondary')} />}
             title="No goals yet"
             description="Start saving for your future by creating your first goal."
             actionTitle="Create First Goal"

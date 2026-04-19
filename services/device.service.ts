@@ -1,12 +1,9 @@
 import { api } from './api';
-
-export interface RegisterDeviceRequest {
-  fcmToken: string;
-}
+import { RegisterDeviceRequest } from './api-types';
 
 export const deviceService = {
   registerDevice: (fcmToken: string) =>
-    api.post<void>('/devices/register', { fcmToken }),
+    api.post<void>('/devices', { fcmToken } as RegisterDeviceRequest),
 
   deleteDevice: (fcmToken: string) =>
     api.delete<void>(`/devices/${fcmToken}`),

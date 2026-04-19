@@ -20,7 +20,7 @@ describe('DeviceService', () => {
     
     await deviceService.registerDevice(fcmToken);
     
-    expect(api.post).toHaveBeenCalledWith('/devices/register', { fcmToken });
+    expect(api.post).toHaveBeenCalledWith('/devices', { fcmToken });
   });
 
   it('should call api.delete for deleteDevice', async () => {

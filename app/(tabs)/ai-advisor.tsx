@@ -567,7 +567,7 @@ export default function AiAdvisorScreen() {
                 />
             )}
 
-            <View style={[styles.inputArea, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+            <View style={[styles.inputArea, { paddingBottom: 10 }]}>
               <TouchableOpacity
                   style={[styles.actionButton, { opacity: isTyping ? 0.5 : 1 }]}
                   onPress={handleNewChat}

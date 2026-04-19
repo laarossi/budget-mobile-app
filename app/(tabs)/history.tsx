@@ -183,7 +183,7 @@ export default function HistoryScreen() {
             </View>
           ) : (
             <NotFound
-              icon={<AlertCircle size={48} color={tintColor} />}
+              icon={<AlertCircle size={48} color={useThemeColor({}, 'textSecondary')} />}
               title="No transactions found"
               description={searchQuery ? `No transactions match "${searchQuery}" for this period.` : "You haven't recorded any transactions for this period yet."}
             />

@@ -40,6 +40,7 @@ import { TransactionModal } from '@/components/transaction-modal';
 import { DebtModal } from '@/components/debt-modal';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Fonts } from '@/constants/theme';
+import { NotFound } from '@/components/ui/not-found';
 import { TransactionDirection, TransactionStatus, DebtType, DebtTypeLabels, Status as DebtStatus, DebtStatusLabels } from '@/constants';
 
 const { width } = Dimensions.get('window');
@@ -266,10 +267,11 @@ export default function DebtTransactionsScreen() {
           keyExtractor={item => item.id}
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <TrendingUp size={48} color={borderColor} />
-              <ThemedText type="secondary" style={styles.emptyText}>No payments for this period</ThemedText>
-            </View>
+            <NotFound
+              icon={<TrendingUp size={48} color={useThemeColor({}, 'textSecondary')} />}
+              title="No payments"
+              description="No payments recorded for this period."
+            />
           }
           refreshing={loading}
           onRefresh={fetchData}

@@ -105,19 +105,32 @@ export function SavingGoalModal({ visible, onClose, onSuccess, goal }: SavingGoa
       [
         { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Delete Goal Only', 
-          style: 'destructive',
+          text: 'Delete Goal and Keep Transactions',
+          style: 'default',
           onPress: () => performDelete('ONLY_SAVING_GOAL')
         },
         { 
-          text: 'Delete Current Month History', 
+          text: 'Delete Goal and Transactions of this month', 
           style: 'destructive',
           onPress: () => performDelete('SAVING_GOAL_AND_CURRENT_MONTH_TRANSACTIONS')
         },
         { 
-          text: 'Delete Everything (Permanent)', 
+          text: 'Delete permanently', 
           style: 'destructive',
-          onPress: () => performDelete('SAVING_GOAL_AND_ALL_TRANSACTIONS')
+          onPress: () => {
+            Alert.alert(
+              'Confirm Permanent Deletion',
+              'This will also delete all related transactions for all months. If you want to keep them, choose "Goal and Transactions of this month" instead.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                { 
+                  text: 'Delete Everything', 
+                  style: 'destructive', 
+                  onPress: () => performDelete('SAVING_GOAL_AND_ALL_TRANSACTIONS') 
+                }
+              ]
+            );
+          }
         }
       ]
     );
